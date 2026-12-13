@@ -113,9 +113,13 @@ footer button{background:none;border:0;color:var(--muted);text-decoration:underl
   <div class="card">
     <div class="eyebrow">Family only</div>
     <h2>Grandma Christmas Extravaganza</h2>
-    <p class="muted">Type the family word Wes sent you. You only have to do this once on this phone.</p>
+    <div id="gate-passkey" hidden>
+      <div class="row"><button class="btn" type="button" id="gate-passkey-btn">Sign in with your passkey</button></div>
+      <p class="muted" style="margin-top:.6rem">Face ID, fingerprint or your phone's PIN. <b>First time on this phone?</b> Use the family word below and we'll set your passkey up.</p>
+    </div>
     <form class="form" id="gate-form">
-      <label>Family word<input id="gate-key" autocomplete="off" autocapitalize="none" required></label>
+      <label>Your name <small>(as the family knows you)</small><input id="gate-name" autocomplete="name" placeholder="Carolyn" required></label>
+      <label>Family word <small>(Wes sent it to you)</small><input id="gate-key" autocomplete="off" autocapitalize="none" required></label>
       <div class="row"><button class="btn" type="submit">Come on in</button></div>
       <div class="status" id="gate-status"></div>
     </form>
@@ -357,8 +361,9 @@ footer button{background:none;border:0;color:var(--muted);text-decoration:underl
 
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>window.SITE_AUTH={url:"https://unidkwjhsjvognwoacqk.supabase.co",key:"sb_publishable_o6ucLas5yZux4TH4WUF5Qg_5lS4imhS"};/* publishable key: browser-safe, Row Level Security + the family word do the gating */</script>
-<!-- Everyone with the link may add, edit and remove. Sealed notes are write-only here; Wes reads them in Supabase. -->
+<script src="https://cdn.jsdelivr.net/npm/@simplewebauthn/browser@13/dist/bundle/index.umd.min.js"></script>
+<script>window.SITE_AUTH={url:"https://unidkwjhsjvognwoacqk.supabase.co",key:"sb_publishable_o6ucLas5yZux4TH4WUF5Qg_5lS4imhS"};/* publishable key: browser-safe. Row Level Security gates every table on a passkey session (x-session) or the family word (x-family-key). */</script>
+<!-- Sign-in: family word enrolls a passkey on the phone (Face ID / fingerprint / PIN); after that the passkey alone signs in. Phones without passkey support keep using the family word. Sealed notes are write-only here; Wes reads them in Supabase. -->
 <script>
 (function(){
 "use strict";
@@ -368,7 +373,12 @@ const MONTHS=["","January","February","March","April","May","June","July","Augus
 const CATS=["Main","Side","Starter","Dessert","Drinks & supplies"];
 const cfg=window.SITE_AUTH;
 let sb=null;
-function makeClient(key){return window.supabase.createClient(cfg.url,cfg.key,{auth:{persistSession:false,detectSessionInUrl:false},global:{headers:{"x-family-key":key||""}}})}
+function makeClient(auth){const h=auth&&auth.session?{"x-session":auth.session}:{"x-family-key":(auth&&auth.key)||""};return window.supabase.createClient(cfg.url,cfg.key,{auth:{persistSession:false,detectSessionInUrl:false},global:{headers:h}})}
+const PASSKEY_URL=cfg.url+"/functions/v1/xmas-passkey";
+async function passkeyApi(body){const r=await fetch(PASSKEY_URL,{method:"POST",headers:{"Content-Type":"application/json","apikey":cfg.key},body:JSON.stringify(body)});
+  let j={};try{j=await r.json()}catch(e){}if(!r.ok)throw new Error(j.error||("Sign-in service error ("+r.status+")"));return j}
+const PK=window.SimpleWebAuthnBrowser;
+function passkeysSupported(){return !!(PK&&window.PublicKeyCredential&&window.isSecureContext)}
 const BUCKET="xmas-photos";
 let isHost=true; /* owner decision: controls open to everyone */
 const state={event:null,guests:[],dishes:[],photos:[],dates:[],notes:[],sealed:[]};
@@ -538,14 +548,39 @@ function renderNotes(){const root=$("#notes");root.replaceChildren();if(!state.n
 if(pref.name){$("#rf-name").value=pref.name;$("#pf-by").value=pref.name;$("#dtf-by").value=pref.name;$("#nf-by").value=pref.name}
 if(pref.guestId){$("#rf-submit").textContent="Update RSVP";$("#rf-clear").hidden=false}
 renderAll();
-async function tryKey(key){sb=makeClient(key);const r=await sb.rpc("xmas_key_ok");if(r.error)throw r.error;return r.data===true}
+/* sign-in: a passkey session (x-session) or the family word (x-family-key); either satisfies the database rules */
+async function tryAuth(auth){sb=makeClient(auth);const r=await sb.rpc("xmas_key_ok");if(r.error)throw r.error;return r.data===true}
+function signedIn(){$("#gate").hidden=true;if(pref.name){$("#rf-name").value=pref.name;$("#pf-by").value=pref.name;$("#dtf-by").value=pref.name;$("#nf-by").value=pref.name}start()}
 async function boot(){
-  if(pref.key){try{if(await tryKey(pref.key)){start();return}}catch(e){console.error(e)}}
-  $("#gate").hidden=false;$("#gate-key").focus();
+  if(pref.session){try{if(await tryAuth({session:pref.session})){signedIn();return}}catch(e){console.error(e)}pref.session="";savePref()}
+  if(pref.key){try{if(await tryAuth({key:pref.key})){signedIn();return}}catch(e){console.error(e)}}
+  $("#gate").hidden=false;
+  if(passkeysSupported())$("#gate-passkey").hidden=false;
+  if(pref.name)$("#gate-name").value=pref.name;
+  (pref.name?$("#gate-key"):$("#gate-name")).focus();
 }
-$("#gate-form").addEventListener("submit",async ev=>{ev.preventDefault();const key=$("#gate-key").value.trim();if(!key)return;setStatus("#gate-status","Checking…");
-  try{if(await tryKey(key)){pref.key=key;savePref();$("#gate").hidden=true;start()}else setStatus("#gate-status","That's not it. Ask Wes for the family word.","err")}
-  catch(e){console.error(e);setStatus("#gate-status","Could not reach the party list. Check your connection and try again.","err")}});
+/* Returning phone: passkey only */
+$("#gate-passkey-btn").addEventListener("click",async()=>{setStatus("#gate-status","Waiting for your phone…");
+  try{const {challengeId,options}=await passkeyApi({action:"login-options"});
+    const response=await PK.startAuthentication({optionsJSON:options});
+    const s=await passkeyApi({action:"login-verify",challengeId,response});
+    pref.session=s.token;pref.name=s.name||pref.name;savePref();
+    if(await tryAuth({session:pref.session}))signedIn();else setStatus("#gate-status","Signed in, but the list would not open. Try again.","err")}
+  catch(e){console.error(e);if(e&&(e.name==="NotAllowedError"||e.name==="AbortError"))setStatus("#gate-status","No passkey used. Type the family word below instead.","err");else setStatus("#gate-status",e.message||"Could not sign in.","err")}});
+/* First time on this phone: family word, then set up a passkey if the phone can; the word alone works if not */
+$("#gate-form").addEventListener("submit",async ev=>{ev.preventDefault();const key=$("#gate-key").value.trim(),name=$("#gate-name").value.trim();if(!key||!name)return;setStatus("#gate-status","Checking…");
+  let ok=false;
+  try{ok=await tryAuth({key})}catch(e){console.error(e);setStatus("#gate-status","Could not reach the party list. Check your connection and try again.","err");return}
+  if(!ok){setStatus("#gate-status","That's not it. Ask Wes for the family word.","err");return}
+  pref.key=key;pref.name=name;savePref();
+  if(passkeysSupported()){setStatus("#gate-status","Right. Now save a passkey so next time it's just Face ID or your fingerprint…");
+    try{const {challengeId,options}=await passkeyApi({action:"register-options",familyKey:key,name});
+      const response=await PK.startRegistration({optionsJSON:options});
+      const s=await passkeyApi({action:"register-verify",challengeId,response});
+      let good=false;try{good=await tryAuth({session:s.token})}catch(e){}
+      if(good){pref.session=s.token;savePref()}else{pref.session="";sb=makeClient({key})}}
+    catch(e){console.error("passkey setup skipped",e);sb=makeClient({key})}}
+  signedIn()});
 function start(){load().catch(e=>{console.error(e);setStatus("#global-status","Could not reach the party list. Check your connection and reload.","err")});
   setInterval(()=>{if(document.visibilityState==="visible")load().catch(()=>{})},30000)}
 boot();
