@@ -42,7 +42,10 @@ async function familyWordOk(word: string): Promise<boolean> {
 
 async function saveChallenge(kind: "register" | "login", challenge: string, guestName?: string): Promise<string> {
   const id = randomId(16);
+  const now = new Date().toISOString();
   const expires_at = new Date(Date.now() + 5 * 60 * 1000).toISOString();
+  await sb.from("xmas_challenges").delete().lt("expires_at", now); // sweep abandoned attempts
+  await sb.from("xmas_sessions").delete().lt("expires_at", now);
   const { error } = await sb.from("xmas_challenges").insert({ id, challenge, kind, guest_name: guestName ?? null, expires_at });
   if (error) throw error;
   return id;
