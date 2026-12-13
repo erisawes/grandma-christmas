@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Grandma Christmas Extravaganza</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Source+Sans+3:wght@400;600;700&display=swap">
+<style>
+/* Layout: sticky pine top bar with five tabs; one 720px column; phone-first. No sign-in needed for family. */
+:root{
+  --bg:#f4f6f3;--panel:#ffffff;--ink:#1b2a22;--muted:#5d6b63;--line:#d6ddd8;
+  --pine:#1f4d3a;--pine-ink:#ffffff;--berry:#a3273d;--brass:#b98a3a;--ok:#2d7a4f;
+  --display:"Cormorant Garamond",Georgia,"Times New Roman",serif;
+  --body:"Source Sans 3","Segoe UI",system-ui,-apple-system,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#121a16;--panel:#1a2420;--ink:#eef2ee;--muted:#a3b0a8;--line:#2f3d36;
+  --pine:#7fc9a3;--pine-ink:#0f1f17;--berry:#ff8ea0;--brass:#e0b65f;--ok:#7fc9a3;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#121a16;--panel:#1a2420;--ink:#eef2ee;--muted:#a3b0a8;--line:#2f3d36;
+  --pine:#7fc9a3;--pine-ink:#0f1f17;--berry:#ff8ea0;--brass:#e0b65f;--ok:#7fc9a3;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.45;min-height:100vh;padding-top:env(safe-area-inset-top,0px)}
+h1,h2,h3{font-family:var(--display);font-weight:600;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:2.1rem}h2{font-size:1.65rem}h3{font-size:1.25rem}
+p{margin:0}a{color:var(--pine)}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:.6rem .7rem;min-width:0}
+textarea{min-height:5.5rem;resize:vertical}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid color-mix(in srgb,var(--pine) 45%,transparent);outline-offset:1px}
+label{display:grid;gap:.3rem;font-weight:600;font-size:.95rem}
+label small{font-weight:400;color:var(--muted)}
+.btn{background:var(--pine);color:var(--pine-ink);border:0;border-radius:999px;padding:.7rem 1.2rem;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:.4rem;text-decoration:none}
+.btn.ghost{background:transparent;color:var(--pine);border:1.5px solid var(--pine)}
+.btn.small{padding:.35rem .8rem;font-size:.9rem}
+.btn.danger{background:transparent;color:var(--berry);border:1.5px solid var(--berry)}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+header.top{position:sticky;top:0;z-index:9;background:var(--pine);color:var(--pine-ink)}
+header.top .inner{max-width:720px;margin:0 auto;padding-block:.75rem .4rem;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header.top h1{font-size:1.55rem;color:var(--pine-ink)}
+header.top .sub{opacity:.85;font-size:.9rem}
+nav.tabs{display:flex;gap:.25rem;overflow-x:auto;scrollbar-width:none;margin-top:.6rem}
+nav.tabs::-webkit-scrollbar{display:none}
+nav.tabs a{color:var(--pine-ink);text-decoration:none;padding:.5rem .8rem;border-radius:8px 8px 0 0;white-space:nowrap;font-weight:600;opacity:.8;border-bottom:3px solid transparent}
+nav.tabs a[aria-current="page"]{opacity:1;border-bottom-color:var(--brass)}
+main{max-width:720px;margin:0 auto;padding-block:1.25rem 4rem;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:1.25rem}
+section.view{display:grid;gap:1.1rem}
+section.view[hidden]{display:none}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:1rem;display:grid;gap:.8rem}
+.form{display:grid;gap:.8rem}
+.row{display:flex;gap:.8rem;flex-wrap:wrap}
+.row>*{flex:1 1 180px;min-width:0}
+.eyebrow{font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.muted{color:var(--muted)}
+.notice{border-left:4px solid var(--brass);padding:.6rem .9rem;background:color-mix(in srgb,var(--brass) 10%,var(--panel));border-radius:0 8px 8px 0}
+.notice.berry{border-left-color:var(--berry);background:color-mix(in srgb,var(--berry) 8%,var(--panel))}
+.lede{font-family:var(--display);font-size:1.35rem;font-style:italic}
+.hero{width:100%;max-height:360px;object-fit:cover;object-position:center 35%;border-radius:12px;display:block;background:var(--line)}
+.status{font-size:.9rem;color:var(--muted);min-height:1.2em}
+.status.ok{color:var(--ok)}.status.err{color:var(--berry)}
+ul.list{list-style:none;margin:0;padding:0;display:grid;gap:.5rem}
+ul.list li{display:grid;grid-template-columns:1fr auto;gap:.4rem .8rem;align-items:start;padding:.7rem .85rem;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+ul.list li .name{font-weight:700}
+ul.list li .meta{color:var(--muted);font-size:.92rem;grid-column:1/-1}
+ul.list li .tools{display:flex;gap:.4rem;flex-wrap:wrap;justify-content:flex-end}
+.pill{display:inline-block;border-radius:999px;padding:.1rem .6rem;font-size:.8rem;font-weight:700;background:color-mix(in srgb,var(--pine) 14%,var(--panel));color:var(--pine)}
+.pill.open{background:color-mix(in srgb,var(--brass) 18%,var(--panel));color:color-mix(in srgb,var(--brass) 70%,var(--ink))}
+.pill.no{background:color-mix(in srgb,var(--berry) 12%,var(--panel));color:var(--berry)}
+.dishgrid{display:grid;gap:.5rem}
+.dish{display:grid;grid-template-columns:1fr auto;gap:.3rem .8rem;align-items:center;padding:.65rem .85rem;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+.dish .who{grid-column:1/-1;color:var(--muted);font-size:.92rem}
+.dish.taken{border-color:color-mix(in srgb,var(--pine) 40%,var(--line))}
+.dishgroup h3{margin-top:.5rem;color:var(--muted);font-weight:500}
+.counts{display:flex;gap:1.5rem;flex-wrap:wrap}
+.counts div{display:grid}
+.counts b{font-family:var(--display);font-size:2rem;font-weight:600;font-variant-numeric:tabular-nums;line-height:1}
+.counts span{font-size:.85rem;color:var(--muted)}
+.months{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:.4rem}
+.months div{border:1px solid var(--line);border-radius:8px;padding:.4rem .5rem;font-size:.85rem;display:grid;gap:.1rem;background:var(--panel)}
+.months div b{font-family:var(--display);font-size:1.05rem}
+.months div.has{border-color:var(--pine)}
+.months div span{color:var(--muted);font-size:.78rem}
+.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.6rem}
+.photo{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden;display:grid}
+.photo img{width:100%;aspect-ratio:1;object-fit:cover;display:block;background:var(--line)}
+.photo .cap{padding:.45rem .6rem;font-size:.88rem;display:grid;gap:.2rem}
+.photo .cap .by{color:var(--muted);font-size:.8rem}
+.photo .cap .tools{display:flex;gap:.3rem;flex-wrap:wrap}
+.dropzone{border:2px dashed var(--line);border-radius:12px;padding:1rem;text-align:center;display:grid;gap:.5rem;justify-items:center}
+.dropzone input{display:none}
+.progress{height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+.progress i{display:block;height:100%;background:var(--pine);width:0;transition:width .2s}
+.datelist li{grid-template-columns:auto 1fr auto}
+.datelist .when{font-family:var(--display);font-size:1.3rem;font-weight:600;min-width:4.2rem;font-variant-numeric:tabular-nums}
+.note{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--berry);border-radius:0 10px 10px 0;padding:.9rem 1rem;display:grid;gap:.4rem}
+.note .text{font-family:var(--display);font-size:1.25rem;line-height:1.3;white-space:pre-wrap}
+.note .by{color:var(--muted);font-size:.9rem;display:flex;justify-content:space-between;gap:.5rem;flex-wrap:wrap}
+.empty{color:var(--muted);font-style:italic;padding:.5rem 0}
+#gate{position:fixed;inset:0;z-index:20;background:var(--bg);display:grid;place-items:center;padding:1rem}
+#gate .card{max-width:420px;width:100%}
+#gate[hidden]{display:none}
+footer{max-width:720px;margin:0 auto;padding:1rem max(16px,env(safe-area-inset-left,0px)) 2rem;color:var(--muted);font-size:.85rem;display:flex;gap:1rem;flex-wrap:wrap;justify-content:space-between}
+footer button{background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer;padding:0}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="gate" hidden>
+  <div class="card">
+    <div class="eyebrow">Family only</div>
+    <h2>Grandma Christmas Extravaganza</h2>
+    <p class="muted">Type the family word Wes sent you. You only have to do this once on this phone.</p>
+    <form class="form" id="gate-form">
+      <label>Family word<input id="gate-key" autocomplete="off" autocapitalize="none" required></label>
+      <div class="row"><button class="btn" type="submit">Come on in</button></div>
+      <div class="status" id="gate-status"></div>
+    </form>
+  </div>
+</div>
+<header class="top">
+  <div class="inner">
+    <h1>Grandma Christmas Extravaganza</h1>
+    <div class="sub" id="hdr-sub">Grandma's house</div>
+    <nav class="tabs" id="tabs">
+      <a href="#home" data-view="home" aria-current="page">Home</a>
+      <a href="#rsvp" data-view="rsvp">RSVP &amp; bring</a>
+      <a href="#guests" data-view="guests">Guest list</a>
+      <a href="#photos" data-view="photos">2027 Calendar</a>
+      <a href="#dates" data-view="dates">Dates</a>
+      <a href="#notes" data-view="notes">Notes for Grandma</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="status" id="global-status"></div>
+
+  <!-- HOME -->
+  <section class="view" id="view-home">
+    <img class="hero" src="https://unidkwjhsjvognwoacqk.supabase.co/storage/v1/object/public/xmas-photos/site/tree.jpg" alt="The Christmas tree, lit in every color">
+    <div class="card">
+      <div class="eyebrow">The plan</div>
+      <h2 id="ev-title">Grandma Christmas Extravaganza</h2>
+      <p class="lede" id="ev-lede">Christmas at Grandma's. Come, bring something, and bring a story.</p>
+      <div class="row">
+        <div><div class="eyebrow">When</div><div id="ev-when">Date to come</div></div>
+        <div><div class="eyebrow">Where</div><div id="ev-where">Grandma's house</div></div>
+      </div>
+      <p id="ev-details" class="muted"></p>
+    </div>
+    <div class="card">
+      <div class="counts">
+        <div><b id="c-guests">0</b><span>households coming</span></div>
+        <div><b id="c-people">0</b><span>people</span></div>
+        <div><b id="c-open">0</b><span>dishes still open</span></div>
+        <div><b id="c-photos">0</b><span>calendar photos</span></div>
+      </div>
+      <div class="row">
+        <a class="btn" href="#rsvp">RSVP and pick a dish</a>
+        <a class="btn ghost" href="#photos">Add a calendar photo</a>
+      </div>
+    </div>
+    <div class="card">
+      <div class="eyebrow">How this works</div>
+      <ol style="margin:0;padding-left:1.2rem;display:grid;gap:.4rem">
+        <li><b>RSVP</b> with who is coming from your house and what you can bring. It is barbecue this year, with Grandma's sides.</li>
+        <li><b>2027 Calendar</b>: we are printing a Strickland family wall calendar for the whole of next year, January through December plus a cover. Every family needs to send photos. Say which month each one belongs to.</li>
+        <li><b>Dates</b>: birthdays and anniversaries, so they are printed on the right calendar page.</li>
+        <li><b>Notes for Grandma</b>: things you want to tell her. A memory, a thank-you, a story. These get printed for her.</li>
+      </ol>
+      <p class="muted">No account or app to install. This page works on any phone. Questions: ask Wes.</p>
+    </div>
+    <div class="card" id="host-event">
+      <div class="eyebrow">Event details (anyone can update these)</div>
+      <form class="form" id="event-form">
+        <label>Headline<input id="ef-title"></label>
+        <label>Opening line<textarea id="ef-lede" rows="2"></textarea></label>
+        <div class="row">
+          <label>When<input id="ef-when" placeholder="Sunday, December 20, 2026 · 1 pm"></label>
+          <label>Where<input id="ef-where"></label>
+        </div>
+        <label>Details<textarea id="ef-details" rows="3"></textarea></label>
+        <div class="row"><button class="btn" type="submit">Save event details</button></div>
+        <div class="status" id="ef-status"></div>
+      </form>
+    </div>
+  </section>
+
+  <!-- RSVP -->
+  <section class="view" id="view-rsvp" hidden>
+    <div class="card">
+      <h2>Who is coming from your house?</h2>
+      <p class="muted">If your family is already on the list below, tap <b>Edit</b> next to it instead of starting a new one.</p>
+      <form class="form" id="rsvp-form">
+        <div class="row">
+          <label>Family or your name<input id="rf-name" required placeholder="Carolyn &amp; Jerry"></label>
+          <label>How many people<input id="rf-count" type="number" min="0" max="30" value="2" required></label>
+        </div>
+        <label>Are you coming?
+          <select id="rf-attending">
+            <option value="yes">Yes, we will be there</option>
+            <option value="maybe">Probably, will confirm</option>
+            <option value="no">Can't make it this year</option>
+          </select>
+        </label>
+        <label>Who, by name <small>(so we spell names right on the calendar)</small><input id="rf-names" placeholder="Carolyn, Jerry, the twins"></label>
+        <label>Anything else <small>(allergies, arriving late, staying over)</small><textarea id="rf-notes" rows="2"></textarea></label>
+        <div class="row">
+          <button class="btn" type="submit" id="rf-submit">Save my RSVP</button>
+          <button class="btn ghost" type="button" id="rf-clear" hidden>Start a new RSVP</button>
+        </div>
+        <div class="status" id="rf-status"></div>
+      </form>
+    </div>
+    <div class="card">
+      <h2>What can you bring?</h2>
+      <p class="muted">Tap <b>I'll bring this</b> on anything open. Barbecue this year. Grandma's recipes are the family ones. Add your own dish at the bottom.</p>
+      <div id="dishes"></div>
+      <form class="form" id="dish-form">
+        <div class="eyebrow">Add something not on the list</div>
+        <div class="row">
+          <label>Dish<input id="df-name" required placeholder="Deviled eggs"></label>
+          <label>Course<select id="df-cat"><option>Main</option><option>Side</option><option>Starter</option><option>Dessert</option><option>Drinks &amp; supplies</option></select></label>
+        </div>
+        <div class="row"><button class="btn ghost" type="submit">Add and claim it</button></div>
+        <div class="status" id="df-status"></div>
+      </form>
+    </div>
+  </section>
+
+  <!-- GUESTS -->
+  <section class="view" id="view-guests" hidden>
+    <div class="card">
+      <h2>Guest list</h2>
+      <p class="muted">Everyone invited, by household. Tap <b>Edit</b> to change names or how many are coming, or use the quick add below. Families can also RSVP themselves on the RSVP page.</p>
+      <ul class="list" id="guests"></ul>
+    </div>
+    <div class="card">
+      <div class="eyebrow">Quick add a household</div>
+      <form class="form" id="guest-form">
+        <div class="row">
+          <label>Household<input id="gf-name" required placeholder="Rhonda &amp; Tim Johnston"></label>
+          <label>How many<input id="gf-count" type="number" min="0" max="30" value="2"></label>
+          <label>Status<select id="gf-attending"><option value="invited">Invited</option><option value="yes">Coming</option><option value="maybe">Maybe</option><option value="no">Can't make it</option></select></label>
+        </div>
+        <label>Who, by name<input id="gf-names" placeholder="Rhonda, Tim, Emily, Timothy Jr."></label>
+        <div class="row"><button class="btn" type="submit">Add to the list</button></div>
+        <div class="status" id="gf-status"></div>
+      </form>
+    </div>
+  </section>
+
+  <!-- PHOTOS / CALENDAR -->
+  <section class="view" id="view-photos" hidden>
+    <div class="notice">
+      <b>The 2027 Strickland family calendar.</b> One wall calendar for the whole year: a cover plus twelve months. Every household, please send photos, old and new. Pick the month each photo should appear in. Grandma gets the first copy.
+    </div>
+    <div class="card">
+      <div class="eyebrow">Months covered so far</div>
+      <div class="months" id="months"></div>
+    </div>
+    <div class="card">
+      <h2>Add photos</h2>
+      <p class="muted">Pick from your phone or take one now. Add who is in it and the month it belongs to. Large originals are kept so they print well.</p>
+      <div class="dropzone" id="dropzone">
+        <div><b>Tap to choose photos</b> or drop them here</div>
+        <div class="row" style="justify-content:center">
+          <label class="btn" for="pf-file" style="cursor:pointer">Choose photos</label>
+          <label class="btn ghost" for="pf-cam" style="cursor:pointer">Take a photo</label>
+        </div>
+        <input id="pf-file" type="file" accept="image/*" multiple>
+        <input id="pf-cam" type="file" accept="image/*" capture="environment">
+        <div class="muted" id="pf-picked"></div>
+      </div>
+      <form class="form" id="photo-form">
+        <div class="row">
+          <label>Your name<input id="pf-by" placeholder="Who is sending this"></label>
+          <label>Calendar month (2027)
+            <select id="pf-month">
+              <option value="">Let Wes decide</option>
+              <option>Cover</option>
+              <option>January</option><option>February</option><option>March</option><option>April</option><option>May</option><option>June</option><option>July</option><option>August</option><option>September</option><option>October</option><option>November</option><option>December</option>
+            </select>
+          </label>
+        </div>
+        <label>Caption <small>(who is in it, roughly when)</small><input id="pf-cap" placeholder="Grandma and Grandpa, Daytona, 1972"></label>
+        <div class="progress"><i id="pf-bar"></i></div>
+        <div class="row"><button class="btn" type="submit" id="pf-submit" disabled>Upload</button></div>
+        <div class="status" id="pf-status"></div>
+      </form>
+    </div>
+    <div class="card">
+      <div class="row" style="align-items:center;justify-content:space-between">
+        <h2 style="flex:1 1 auto">Photos so far</h2>
+        <select id="ph-filter" style="flex:0 1 200px"><option value="">All months</option></select>
+      </div>
+      <div class="photos" id="photos"></div>
+    </div>
+  </section>
+
+  <!-- DATES -->
+  <section class="view" id="view-dates" hidden>
+    <div class="card">
+      <h2>Important dates for the calendar</h2>
+      <p class="muted">Birthdays, anniversaries, days we remember. These get printed on the 2027 calendar pages.</p>
+      <form class="form" id="date-form">
+        <label>What<input id="dtf-label" required placeholder="Hunter's birthday"></label>
+        <div class="row">
+          <label>Month<select id="dtf-month">
+            <option value="1">January</option><option value="2">February</option><option value="3">March</option><option value="4">April</option><option value="5">May</option><option value="6">June</option><option value="7">July</option><option value="8">August</option><option value="9">September</option><option value="10">October</option><option value="11">November</option><option value="12">December</option>
+          </select></label>
+          <label>Day<input id="dtf-day" type="number" min="1" max="31" required></label>
+          <label>Year <small>(optional)</small><input id="dtf-year" type="number" min="1900" max="2030"></label>
+        </div>
+        <label>Added by<input id="dtf-by" placeholder="Your name"></label>
+        <div class="row"><button class="btn" type="submit">Add date</button></div>
+        <div class="status" id="dtf-status"></div>
+      </form>
+    </div>
+    <div class="card">
+      <h2>On the calendar</h2>
+      <ul class="list datelist" id="dates"></ul>
+    </div>
+  </section>
+
+  <!-- NOTES -->
+  <section class="view" id="view-notes" hidden>
+    <div class="notice berry">
+      <b>Things you want to tell me :)</b> A memory, a thank-you, a story from when you were little. Grandma will get these printed to keep.
+    </div>
+    <div class="card">
+      <h2>Your note</h2>
+      <form class="form" id="note-form">
+        <label>From<input id="nf-by" required placeholder="Your name"></label>
+        <label>Note<textarea id="nf-text" required rows="5" placeholder="Grandma, do you remember the summer when..."></textarea></label>
+        <label style="grid-template-columns:auto 1fr;align-items:center;gap:.5rem"><input type="checkbox" id="nf-private" style="width:auto"> <span>Keep this one just for Grandma <small>(not shown on this page; Wes prints it for her)</small></span></label>
+        <div class="row"><button class="btn" type="submit">Save note</button></div>
+        <div class="status" id="nf-status"></div>
+      </form>
+    </div>
+    <div class="card">
+      <h2>Notes so far</h2>
+      <div id="notes" style="display:grid;gap:.7rem"></div>
+    </div>
+
+  </section>
+</main>
+
+<footer>
+  <span>Made with love by Wes for Grandma, Christmas 2026.</span>
+
+</footer>
+
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>window.SITE_AUTH={url:"https://unidkwjhsjvognwoacqk.supabase.co",key:"sb_publishable_o6ucLas5yZux4TH4WUF5Qg_5lS4imhS"};/* publishable key: browser-safe, Row Level Security + the family word do the gating */</script>
+<!-- Everyone with the link may add, edit and remove. Sealed notes are write-only here; Wes reads them in Supabase. -->
+<script>
+(function(){
+"use strict";
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const MONTHS=["","January","February","March","April","May","June","July","August","September","October","November","December"];
+const CATS=["Main","Side","Starter","Dessert","Drinks & supplies"];
+const cfg=window.SITE_AUTH;
+let sb=null;
+function makeClient(key){return window.supabase.createClient(cfg.url,cfg.key,{auth:{persistSession:false,detectSessionInUrl:false},global:{headers:{"x-family-key":key||""}}})}
+const BUCKET="xmas-photos";
+let isHost=true; /* owner decision: controls open to everyone */
+const state={event:null,guests:[],dishes:[],photos:[],dates:[],notes:[],sealed:[]};
+let pref={};try{pref=JSON.parse(localStorage.getItem("gce")||"{}")}catch(e){pref={}}
+function savePref(){try{localStorage.setItem("gce",JSON.stringify(pref))}catch(e){}}
+
+/* tabs */
+const VIEWS=["home","rsvp","guests","photos","dates","notes"];
+function showView(v){if(!VIEWS.includes(v))v="home";VIEWS.forEach(x=>{$("#view-"+x).hidden=(x!==v)});
+  document.querySelectorAll("#tabs a").forEach(a=>{if(a.dataset.view===v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});window.scrollTo({top:0})}
+window.addEventListener("hashchange",()=>{const h=location.hash.replace("#","");if(VIEWS.includes(h))showView(h)});
+showView(location.hash.replace("#",""));
+
+/* helpers */
+function setStatus(id,msg,kind){const el=$(id);el.textContent=msg||"";el.className="status"+(kind?" "+kind:"")}
+function fail(id,e){console.error(e);setStatus(id,(e&&e.message)?("Could not save: "+e.message):"Something went wrong. Try again.","err")}
+function nowIso(){return new Date().toISOString()}
+function byName(a,b){return String(a.name||"").localeCompare(String(b.name||""))}
+function confirmThen(btn,fn){if(btn.dataset.armed){btn.dataset.armed="";fn().catch(e=>fail("#global-status",e));return}
+  const old=btn.textContent;btn.dataset.armed="1";btn.textContent="Tap again to confirm";setTimeout(()=>{if(btn.dataset.armed){btn.dataset.armed="";btn.textContent=old}},3000)}
+function mine(row,key){return isHost||(pref[key]&&row.id===pref[key])}
+function publicUrl(path){return sb.storage.from(BUCKET).getPublicUrl(path).data.publicUrl}
+
+/* data loading: fetch everything, poll every 30 s, refetch after writes */
+async function load(){
+  const [ev,g,d,p,dt,n]=await Promise.all([
+    sb.from("xmas_event").select("*").eq("id","main").maybeSingle(),
+    sb.from("xmas_guests").select("*"),
+    sb.from("xmas_dishes").select("*"),
+    sb.from("xmas_photos").select("*").order("created_at",{ascending:false}),
+    sb.from("xmas_dates").select("*"),
+    sb.from("xmas_notes").select("*").order("created_at")]);
+  if(ev.error)console.error(ev.error);
+  state.event=ev.data||null;state.guests=g.data||[];state.dishes=d.data||[];state.photos=p.data||[];state.dates=dt.data||[];state.notes=n.data||[];
+  renderAll();
+}
+function renderAll(){renderEvent();renderCounts();renderGuests();renderDishes();renderMonths();renderPhotos();renderDates();renderNotes()}
+
+/* event */
+function renderEvent(){const e=state.event||{};
+  $("#ev-title").textContent=e.title||"Grandma Christmas Extravaganza";
+  $("#ev-lede").textContent=e.lede||"Christmas at Grandma's. Come, bring something, and bring a story.";
+  $("#ev-when").textContent=e.when_text||"Date to come";$("#ev-where").textContent=e.where_text||"Grandma's house";$("#ev-details").textContent=e.details||"";
+  $("#hdr-sub").textContent=[e.when_text,e.where_text].filter(Boolean).join(" · ")||"Grandma's house";
+  {[["title","title"],["lede","lede"],["when","when_text"],["where","where_text"],["details","details"]].forEach(([f,k])=>{const el=$("#ef-"+f);if(document.activeElement!==el)el.value=e[k]||""})}}
+$("#event-form").addEventListener("submit",async ev=>{ev.preventDefault();
+  const data={id:"main",title:$("#ef-title").value.trim(),lede:$("#ef-lede").value.trim(),when_text:$("#ef-when").value.trim(),where_text:$("#ef-where").value.trim(),details:$("#ef-details").value.trim(),updated_at:nowIso()};
+  const {error}=await sb.from("xmas_event").upsert(data);if(error)return fail("#ef-status",error);setStatus("#ef-status","Saved. Everyone sees it now.","ok");load()});
+
+/* counts */
+function renderCounts(){const coming=state.guests.filter(g=>g.attending==="yes"||g.attending==="maybe");
+  $("#c-guests").textContent=coming.length;$("#c-people").textContent=coming.reduce((n,g)=>n+(Number(g.count)||0),0);
+  $("#c-open").textContent=state.dishes.filter(d=>!d.claimed_by).length;$("#c-photos").textContent=state.photos.length}
+
+/* guests */
+function renderGuests(){const ul=$("#guests");ul.replaceChildren();
+  if(!state.guests.length){ul.innerHTML='<li class="empty" style="display:block;border:0;background:none">No one on the list yet. Add the first household below.</li>';return}
+  const order={yes:0,maybe:1,invited:2,no:3};
+  [...state.guests].sort((a,b)=>(order[a.attending]??2)-(order[b.attending]??2)||byName(a,b)).forEach(g=>{
+    const li=document.createElement("li");
+    const pill=g.attending==="yes"?'<span class="pill">Coming · '+esc(g.count||0)+'</span>':g.attending==="no"?'<span class="pill no">Can\'t make it</span>':g.attending==="maybe"?'<span class="pill open">Maybe · '+esc(g.count||0)+'</span>':'<span class="pill open">Invited, no reply yet</span>';
+    const bringing=state.dishes.filter(d=>d.guest_id===g.id||(d.claimed_by&&g.name&&d.claimed_by.toLowerCase()===g.name.toLowerCase())).map(d=>d.name);
+    li.innerHTML='<div><span class="name">'+esc(g.name)+'</span> '+pill+'</div><div class="tools"></div><div class="meta">'+esc([g.names,bringing.length?"Bringing: "+bringing.join(", "):"",g.notes].filter(Boolean).join(" · "))+'</div>';
+    const t=li.querySelector(".tools");
+    const ed=document.createElement("button");ed.className="btn small ghost";ed.textContent="Edit";ed.onclick=()=>loadRsvp(g);t.appendChild(ed);
+    if(isHost){const del=document.createElement("button");del.className="btn small danger";del.textContent="Remove";del.onclick=()=>confirmThen(del,async()=>{const {error}=await sb.from("xmas_guests").delete().eq("id",g.id);if(error)throw error;load()});t.appendChild(del)}
+    ul.appendChild(li)})}
+function loadRsvp(g){pref.guestId=g.id;pref.name=g.name;savePref();
+  $("#rf-name").value=g.name||"";$("#rf-count").value=g.count??1;$("#rf-attending").value=["yes","maybe","no"].includes(g.attending)?g.attending:"yes";$("#rf-names").value=g.names||"";$("#rf-notes").value=g.notes||"";
+  $("#rf-submit").textContent="Update RSVP";$("#rf-clear").hidden=false;location.hash="rsvp";$("#rf-name").focus()}
+$("#rf-clear").onclick=()=>{pref.guestId="";savePref();$("#rsvp-form").reset();$("#rf-submit").textContent="Save my RSVP";$("#rf-clear").hidden=true};
+$("#rsvp-form").addEventListener("submit",async ev=>{ev.preventDefault();
+  const data={name:$("#rf-name").value.trim(),count:Number($("#rf-count").value)||0,attending:$("#rf-attending").value,names:$("#rf-names").value.trim(),notes:$("#rf-notes").value.trim(),updated_at:nowIso()};
+  if(!data.name)return;pref.name=data.name;
+  let res;
+  if(pref.guestId&&state.guests.some(g=>g.id===pref.guestId))res=await sb.from("xmas_guests").update(data).eq("id",pref.guestId).select().single();
+  else{res=await sb.from("xmas_guests").insert(data).select().single();if(res.data)pref.guestId=res.data.id}
+  if(res.error)return fail("#rf-status",res.error);
+  savePref();$("#rf-submit").textContent="Update RSVP";$("#rf-clear").hidden=false;setStatus("#rf-status","Saved. Now pick something to bring below.","ok");load()});
+
+$("#guest-form").addEventListener("submit",async ev=>{ev.preventDefault();
+  const d={name:$("#gf-name").value.trim(),count:Number($("#gf-count").value)||0,attending:$("#gf-attending").value,names:$("#gf-names").value.trim()};if(!d.name)return;
+  const {error}=await sb.from("xmas_guests").insert(d);if(error)return fail("#gf-status",error);$("#gf-name").value="";$("#gf-names").value="";setStatus("#gf-status","Added.","ok");load()});
+
+/* dishes */
+function renderDishes(){const root=$("#dishes");root.replaceChildren();
+  if(!state.dishes.length){root.innerHTML='<p class="empty">Loading the dish list…</p>';return}
+  CATS.forEach(cat=>{const items=state.dishes.filter(d=>(d.category||"Side")===cat).sort(byName);if(!items.length)return;
+    const g=document.createElement("div");g.className="dishgroup";g.innerHTML="<h3>"+esc(cat)+"</h3>";const grid=document.createElement("div");grid.className="dishgrid";
+    items.forEach(d=>{const el=document.createElement("div");el.className="dish"+(d.claimed_by?" taken":"");const hint=d.hint?' <span class="muted">· '+esc(d.hint)+'</span>':"";
+      el.innerHTML='<div><b>'+esc(d.name)+'</b>'+hint+'</div><div class="tools"></div><div class="who">'+(d.claimed_by?'<span class="pill">'+esc(d.claimed_by)+'</span>':'<span class="pill open">Still open</span>')+'</div>';
+      const t=el.querySelector(".tools");
+      if(!d.claimed_by){const b=document.createElement("button");b.className="btn small";b.textContent="I'll bring this";b.onclick=()=>claimDish(d);t.appendChild(b)}
+      else if(isHost||(pref.name&&d.claimed_by.toLowerCase()===pref.name.toLowerCase())){const b=document.createElement("button");b.className="btn small ghost";b.textContent="Un-claim";b.onclick=async()=>{const {error}=await sb.from("xmas_dishes").update({claimed_by:"",guest_id:null}).eq("id",d.id);if(error)return fail("#df-status",error);load()};t.appendChild(b)}
+      if(isHost){const x=document.createElement("button");x.className="btn small danger";x.textContent="Remove";x.onclick=()=>confirmThen(x,async()=>{const {error}=await sb.from("xmas_dishes").delete().eq("id",d.id);if(error)throw error;load()});t.appendChild(x)}
+      grid.appendChild(el)});g.appendChild(grid);root.appendChild(g)})}
+async function claimDish(d){const name=($("#rf-name").value||pref.name||"").trim();
+  if(!name){setStatus("#df-status","Type your name in the RSVP box above first, so we know who is bringing it.","err");$("#rf-name").focus();return}
+  pref.name=name;savePref();const {error}=await sb.from("xmas_dishes").update({claimed_by:name,guest_id:pref.guestId||null}).eq("id",d.id);
+  if(error)return fail("#df-status",error);setStatus("#df-status","Thank you. "+d.name+" is yours.","ok");load()}
+$("#dish-form").addEventListener("submit",async ev=>{ev.preventDefault();const name=($("#rf-name").value||pref.name||"").trim();
+  if(!name){setStatus("#df-status","Type your name in the RSVP box first.","err");return}const dish=$("#df-name").value.trim();if(!dish)return;pref.name=name;savePref();
+  const {error}=await sb.from("xmas_dishes").insert({name:dish,category:$("#df-cat").value,claimed_by:name,guest_id:pref.guestId||null});
+  if(error)return fail("#df-status",error);$("#df-name").value="";setStatus("#df-status","Added. Thank you.","ok");load()});
+
+/* calendar months grid */
+function renderMonths(){const root=$("#months");root.replaceChildren();
+  ["Cover",...MONTHS.slice(1)].forEach(m=>{const n=state.photos.filter(p=>p.month===m).length;const el=document.createElement("div");el.className=n?"has":"";
+    el.innerHTML="<b>"+esc(m)+"</b><span>"+(n?n+" photo"+(n>1?"s":""):"needs photos")+"</span>";root.appendChild(el)})}
+
+/* photos */
+let picked=[];
+function onPick(files){picked=[...files].filter(f=>f.type.startsWith("image/")||/\.(heic|heif)$/i.test(f.name));$("#pf-picked").textContent=picked.length?picked.length+" photo"+(picked.length>1?"s":"")+" ready":"";$("#pf-submit").disabled=!picked.length}
+$("#pf-file").addEventListener("change",e=>onPick(e.target.files));$("#pf-cam").addEventListener("change",e=>onPick(e.target.files));
+const dz=$("#dropzone");["dragenter","dragover"].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.style.borderColor="var(--pine)"}));
+["dragleave","drop"].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.style.borderColor=""}));dz.addEventListener("drop",e=>onPick(e.dataTransfer.files));
+/* keep print quality: only shrink if longer side > 3000px; JPEG 0.92. Fall back to the original if the browser can't decode it. */
+function prepImage(file){return new Promise(res=>{const img=new Image();const url=URL.createObjectURL(file);
+  img.onload=()=>{URL.revokeObjectURL(url);const max=3000,s=Math.min(1,max/Math.max(img.width,img.height));if(s===1&&file.size<8*1024*1024){res({blob:file,type:file.type||"image/jpeg"});return}
+    const c=document.createElement("canvas");c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext("2d").drawImage(img,0,0,c.width,c.height);c.toBlob(b=>res(b?{blob:b,type:"image/jpeg"}:{blob:file,type:file.type||"image/jpeg"}),"image/jpeg",.92)};
+  img.onerror=()=>{URL.revokeObjectURL(url);res({blob:file,type:file.type||"image/jpeg"})};img.src=url})}
+$("#photo-form").addEventListener("submit",async ev=>{ev.preventDefault();if(!picked.length)return;
+  const by=$("#pf-by").value.trim()||pref.name||"";if(by&&!pref.name){pref.name=by;savePref()}
+  const month=$("#pf-month").value,cap=$("#pf-cap").value.trim();const bar=$("#pf-bar");$("#pf-submit").disabled=true;let done=0;
+  try{for(const f of picked){setStatus("#pf-status","Uploading "+(done+1)+" of "+picked.length+"…");const {blob,type}=await prepImage(f);
+      const ext=type==="image/png"?"png":type==="image/webp"?"webp":/heic|heif/.test(type)?"heic":"jpg";
+      const path=new Date().getFullYear()+"/"+Date.now()+"-"+Math.random().toString(36).slice(2,8)+"."+ext;
+      const up=await sb.storage.from(BUCKET).upload(path,blob,{contentType:type,upsert:false});if(up.error)throw up.error;
+      const ins=await sb.from("xmas_photos").insert({path:path,caption:cap,month:month,by_name:by,size_bytes:blob.size});if(ins.error)throw ins.error;
+      done++;bar.style.width=Math.round(done/picked.length*100)+"%"}
+    setStatus("#pf-status",done+" photo"+(done>1?"s":"")+" added to the calendar pile. Thank you.","ok");picked=[];$("#pf-picked").textContent="";$("#pf-cap").value="";$("#pf-file").value="";$("#pf-cam").value="";load()}
+  catch(e){fail("#pf-status",e)}finally{setTimeout(()=>bar.style.width="0",800);$("#pf-submit").disabled=!picked.length}});
+$("#ph-filter").addEventListener("change",renderPhotos);
+function renderPhotos(){const sel=$("#ph-filter");const cur=sel.value;const months=["Cover",...MONTHS.slice(1)].filter(m=>state.photos.some(p=>p.month===m));
+  sel.replaceChildren(new Option("All months",""));months.forEach(m=>sel.appendChild(new Option(m,m)));sel.value=months.includes(cur)?cur:"";
+  const root=$("#photos");root.replaceChildren();const list=state.photos.filter(p=>!sel.value||p.month===sel.value);
+  if(!list.length){root.innerHTML='<p class="empty">No photos yet. Old ones count too: dig out the shoebox.</p>';return}
+  list.forEach(p=>{const el=document.createElement("div");el.className="photo";
+    el.innerHTML='<a target="_blank" rel="noopener"><img alt="" loading="lazy"></a><div class="cap"><div>'+esc(p.caption||"")+'</div><div class="by">'+esc([p.month,p.by_name].filter(Boolean).join(" · "))+'</div><div class="tools"></div></div>';
+    const u=publicUrl(p.path);el.querySelector("img").src=u;el.querySelector("a").href=u;
+    if(isHost){const t=el.querySelector(".tools");const x=document.createElement("button");x.className="btn small danger";x.textContent="Remove";x.onclick=()=>confirmThen(x,async()=>{const {error}=await sb.from("xmas_photos").delete().eq("id",p.id);if(error)throw error;await sb.storage.from(BUCKET).remove([p.path]);load()});t.appendChild(x)}
+    root.appendChild(el)})}
+
+/* dates */
+$("#date-form").addEventListener("submit",async ev=>{ev.preventDefault();
+  const d={label:$("#dtf-label").value.trim(),month:Number($("#dtf-month").value),day:Number($("#dtf-day").value),year:$("#dtf-year").value?Number($("#dtf-year").value):null,by_name:$("#dtf-by").value.trim()||pref.name||""};
+  if(!d.label||!d.day)return;const {error}=await sb.from("xmas_dates").insert(d);if(error)return fail("#dtf-status",error);
+  $("#dtf-label").value="";$("#dtf-day").value="";$("#dtf-year").value="";setStatus("#dtf-status","Added to the calendar.","ok");load()});
+function renderDates(){const ul=$("#dates");ul.replaceChildren();
+  if(!state.dates.length){ul.innerHTML='<li class="empty" style="display:block;border:0;background:none">Nothing yet.</li>';return}
+  [...state.dates].sort((a,b)=>(a.month-b.month)||(a.day-b.day)).forEach(d=>{const li=document.createElement("li");
+    li.innerHTML='<div class="when">'+esc(MONTHS[d.month]||"").slice(0,3)+' '+esc(d.day)+'</div><div><span class="name">'+esc(d.label)+'</span>'+(d.year?' <span class="muted">('+esc(d.year)+')</span>':'')+'<div class="meta">'+esc(d.by_name?"added by "+d.by_name:"")+'</div></div><div class="tools"></div>';
+    if(isHost){const x=document.createElement("button");x.className="btn small danger";x.textContent="Remove";x.onclick=()=>confirmThen(x,async()=>{const {error}=await sb.from("xmas_dates").delete().eq("id",d.id);if(error)throw error;load()});li.querySelector(".tools").appendChild(x)}
+    ul.appendChild(li)})}
+
+/* notes */
+$("#note-form").addEventListener("submit",async ev=>{ev.preventDefault();
+  const n={by_name:$("#nf-by").value.trim(),body:$("#nf-text").value.trim()};if(!n.by_name||!n.body)return;if(!pref.name){pref.name=n.by_name;savePref()}
+  const priv=$("#nf-private").checked;const {error}=await sb.from(priv?"xmas_sealed_notes":"xmas_notes").insert(n);if(error)return fail("#nf-status",error);
+  $("#nf-text").value="";$("#nf-private").checked=false;setStatus("#nf-status",priv?"Saved just for Grandma. Wes will print it.":"Saved. Thank you for this.","ok");load()});
+function noteEl(n,table){const el=document.createElement("div");el.className="note";el.innerHTML='<div class="text"></div><div class="by"><span></span><span class="tools"></span></div>';
+  el.querySelector(".text").textContent=n.body||"";el.querySelector(".by span").textContent="— "+(n.by_name||"Someone");
+  if(isHost){const x=document.createElement("button");x.className="btn small danger";x.textContent="Remove";x.onclick=()=>confirmThen(x,async()=>{const {error}=await sb.from(table).delete().eq("id",n.id);if(error)throw error;load()});el.querySelector(".tools").appendChild(x)}return el}
+function renderNotes(){const root=$("#notes");root.replaceChildren();if(!state.notes.length){root.innerHTML='<p class="empty">No notes yet.</p>';return}state.notes.forEach(n=>root.appendChild(noteEl(n,"xmas_notes")))}
+
+/* boot */
+if(pref.name){$("#rf-name").value=pref.name;$("#pf-by").value=pref.name;$("#dtf-by").value=pref.name;$("#nf-by").value=pref.name}
+if(pref.guestId){$("#rf-submit").textContent="Update RSVP";$("#rf-clear").hidden=false}
+renderAll();
+async function tryKey(key){sb=makeClient(key);const r=await sb.rpc("xmas_key_ok");if(r.error)throw r.error;return r.data===true}
+async function boot(){
+  if(pref.key){try{if(await tryKey(pref.key)){start();return}}catch(e){console.error(e)}}
+  $("#gate").hidden=false;$("#gate-key").focus();
+}
+$("#gate-form").addEventListener("submit",async ev=>{ev.preventDefault();const key=$("#gate-key").value.trim();if(!key)return;setStatus("#gate-status","Checking…");
+  try{if(await tryKey(key)){pref.key=key;savePref();$("#gate").hidden=true;start()}else setStatus("#gate-status","That's not it. Ask Wes for the family word.","err")}
+  catch(e){console.error(e);setStatus("#gate-status","Could not reach the party list. Check your connection and try again.","err")}});
+function start(){load().catch(e=>{console.error(e);setStatus("#global-status","Could not reach the party list. Check your connection and reload.","err")});
+  setInterval(()=>{if(document.visibilityState==="visible")load().catch(()=>{})},30000)}
+boot();
+})();
+</script>
+</body>
+</html>
