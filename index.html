@@ -124,7 +124,7 @@ footer button{background:none;border:0;color:var(--muted);text-decoration:underl
 <header class="top">
   <div class="inner">
     <h1>Grandma Christmas Extravaganza</h1>
-    <div class="sub" id="hdr-sub">Grandma's house</div>
+    <div class="sub" id="hdr-sub">Mom's house</div>
     <nav class="tabs" id="tabs">
       <a href="#home" data-view="home" aria-current="page">Home</a>
       <a href="#rsvp" data-view="rsvp">RSVP &amp; bring</a>
@@ -145,10 +145,10 @@ footer button{background:none;border:0;color:var(--muted);text-decoration:underl
     <div class="card">
       <div class="eyebrow">The plan</div>
       <h2 id="ev-title">Grandma Christmas Extravaganza</h2>
-      <p class="lede" id="ev-lede">Christmas at Grandma's. Come, bring something, and bring a story.</p>
+      <p class="lede" id="ev-lede">Christmas at Mom's. Come, bring something, and bring a story.</p>
       <div class="row">
         <div><div class="eyebrow">When</div><div id="ev-when">Date to come</div></div>
-        <div><div class="eyebrow">Where</div><div id="ev-where">Grandma's house</div></div>
+        <div><div class="eyebrow">Where</div><div id="ev-where">Mom's house</div></div>
       </div>
       <p id="ev-details" class="muted"></p>
     </div>
@@ -167,7 +167,7 @@ footer button{background:none;border:0;color:var(--muted);text-decoration:underl
     <div class="card">
       <div class="eyebrow">How this works</div>
       <ol style="margin:0;padding-left:1.2rem;display:grid;gap:.4rem">
-        <li><b>RSVP</b> with who is coming from your house and what you can bring. It is barbecue this year, with Grandma's sides.</li>
+        <li><b>RSVP</b> with who is coming from your house and what you can bring. It is barbecue this year, with Mom's sides.</li>
         <li><b>2027 Calendar</b>: we are printing a Strickland family wall calendar for the whole of next year, January through December plus a cover. Every family needs to send photos. Say which month each one belongs to.</li>
         <li><b>Dates</b>: birthdays and anniversaries, so they are printed on the right calendar page.</li>
         <li><b>Notes for Grandma</b>: things you want to tell her. A memory, a thank-you, a story. These get printed for her.</li>
@@ -218,7 +218,7 @@ footer button{background:none;border:0;color:var(--muted);text-decoration:underl
     </div>
     <div class="card">
       <h2>What can you bring?</h2>
-      <p class="muted">Tap <b>I'll bring this</b> on anything open. Barbecue this year. Grandma's recipes are the family ones. Add your own dish at the bottom.</p>
+      <p class="muted">Tap <b>I'll bring this</b> on anything open. Barbecue this year. Mom's recipes are the family ones. Add your own dish at the bottom.</p>
       <div id="dishes"></div>
       <form class="form" id="dish-form">
         <div class="eyebrow">Add something not on the list</div>
@@ -257,7 +257,7 @@ footer button{background:none;border:0;color:var(--muted);text-decoration:underl
   <!-- PHOTOS / CALENDAR -->
   <section class="view" id="view-photos" hidden>
     <div class="notice">
-      <b>The 2027 Strickland family calendar.</b> One wall calendar for the whole year: a cover plus twelve months. Every household, please send photos, old and new. Pick the month each photo should appear in. Grandma gets the first copy.
+      <b>The 2027 Strickland family calendar.</b> One wall calendar for the whole year: a cover plus twelve months. Every household, please send photos, old and new. Pick the month each photo should appear in. Mom gets the first copy.
     </div>
     <div class="card">
       <div class="eyebrow">Months covered so far</div>
@@ -330,14 +330,14 @@ footer button{background:none;border:0;color:var(--muted);text-decoration:underl
   <!-- NOTES -->
   <section class="view" id="view-notes" hidden>
     <div class="notice berry">
-      <b>Things you want to tell me :)</b> A memory, a thank-you, a story from when you were little. Grandma will get these printed to keep.
+      <b>Things you want to tell me :)</b> A memory, a thank-you, a story from when you were little. Mom will get these printed to keep.
     </div>
     <div class="card">
       <h2>Your note</h2>
       <form class="form" id="note-form">
         <label>From<input id="nf-by" required placeholder="Your name"></label>
         <label>Note<textarea id="nf-text" required rows="5" placeholder="Grandma, do you remember the summer when..."></textarea></label>
-        <label style="grid-template-columns:auto 1fr;align-items:center;gap:.5rem"><input type="checkbox" id="nf-private" style="width:auto"> <span>Keep this one just for Grandma <small>(not shown on this page; Wes prints it for her)</small></span></label>
+        <label style="grid-template-columns:auto 1fr;align-items:center;gap:.5rem"><input type="checkbox" id="nf-private" style="width:auto"> <span>Keep this one just for Mom <small>(not shown on this page; Wes prints it for her)</small></span></label>
         <div class="row"><button class="btn" type="submit">Save note</button></div>
         <div class="status" id="nf-status"></div>
       </form>
@@ -351,7 +351,7 @@ footer button{background:none;border:0;color:var(--muted);text-decoration:underl
 </main>
 
 <footer>
-  <span>Made with love by Wes for Grandma, Christmas 2026.</span>
+  <span>Made with love by Wes for Mom, Christmas 2026.</span>
 
 </footer>
 
@@ -410,9 +410,9 @@ function renderAll(){renderEvent();renderCounts();renderGuests();renderDishes();
 /* event */
 function renderEvent(){const e=state.event||{};
   $("#ev-title").textContent=e.title||"Grandma Christmas Extravaganza";
-  $("#ev-lede").textContent=e.lede||"Christmas at Grandma's. Come, bring something, and bring a story.";
-  $("#ev-when").textContent=e.when_text||"Date to come";$("#ev-where").textContent=e.where_text||"Grandma's house";$("#ev-details").textContent=e.details||"";
-  $("#hdr-sub").textContent=[e.when_text,e.where_text].filter(Boolean).join(" · ")||"Grandma's house";
+  $("#ev-lede").textContent=e.lede||"Christmas at Mom's. Come, bring something, and bring a story.";
+  $("#ev-when").textContent=e.when_text||"Date to come";$("#ev-where").textContent=e.where_text||"Mom's house";$("#ev-details").textContent=e.details||"";
+  $("#hdr-sub").textContent=[e.when_text,e.where_text].filter(Boolean).join(" · ")||"Mom's house";
   {[["title","title"],["lede","lede"],["when","when_text"],["where","where_text"],["details","details"]].forEach(([f,k])=>{const el=$("#ef-"+f);if(document.activeElement!==el)el.value=e[k]||""})}}
 $("#event-form").addEventListener("submit",async ev=>{ev.preventDefault();
   const data={id:"main",title:$("#ef-title").value.trim(),lede:$("#ef-lede").value.trim(),when_text:$("#ef-when").value.trim(),where_text:$("#ef-where").value.trim(),details:$("#ef-details").value.trim(),updated_at:nowIso()};
@@ -528,7 +528,7 @@ function renderDates(){const ul=$("#dates");ul.replaceChildren();
 $("#note-form").addEventListener("submit",async ev=>{ev.preventDefault();
   const n={by_name:$("#nf-by").value.trim(),body:$("#nf-text").value.trim()};if(!n.by_name||!n.body)return;if(!pref.name){pref.name=n.by_name;savePref()}
   const priv=$("#nf-private").checked;const {error}=await sb.from(priv?"xmas_sealed_notes":"xmas_notes").insert(n);if(error)return fail("#nf-status",error);
-  $("#nf-text").value="";$("#nf-private").checked=false;setStatus("#nf-status",priv?"Saved just for Grandma. Wes will print it.":"Saved. Thank you for this.","ok");load()});
+  $("#nf-text").value="";$("#nf-private").checked=false;setStatus("#nf-status",priv?"Saved just for Mom. Wes will print it.":"Saved. Thank you for this.","ok");load()});
 function noteEl(n,table){const el=document.createElement("div");el.className="note";el.innerHTML='<div class="text"></div><div class="by"><span></span><span class="tools"></span></div>';
   el.querySelector(".text").textContent=n.body||"";el.querySelector(".by span").textContent="— "+(n.by_name||"Someone");
   if(isHost){const x=document.createElement("button");x.className="btn small danger";x.textContent="Remove";x.onclick=()=>confirmThen(x,async()=>{const {error}=await sb.from(table).delete().eq("id",n.id);if(error)throw error;load()});el.querySelector(".tools").appendChild(x)}return el}
