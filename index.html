@@ -267,7 +267,7 @@ footer button{background:none;border:0;color:var(--muted);text-decoration:underl
   <!-- PHOTOS / CALENDAR -->
   <section class="view" id="view-photos" hidden>
     <div class="notice">
-      <b>The 2027 Strickland family calendar.</b> One wall calendar for the whole year: a cover plus twelve months. Every household, please send photos, old and new. Pick the month each photo should appear in. Mom gets the first copy.
+      <b>2027 Family Calendar.</b> One wall calendar for the whole year: a cover plus twelve months. Every household, please send photos, old and new. Pick the month each photo should appear in. Mom gets the first copy.
     </div>
     <div class="notice berry" id="frame-note" hidden><b>Have digital pictures for Mom/Grandma?</b> <span id="frame-note-text"></span></div>
     <div class="card">
@@ -367,7 +367,7 @@ footer button{background:none;border:0;color:var(--muted);text-decoration:underl
   <section class="view" id="view-print" hidden>
     <div class="card" id="print-gate">
       <div class="eyebrow">Wes only</div>
-      <h2>Print the 2027 calendar</h2>
+      <h2>Print the 2027 Family Calendar</h2>
       <p class="muted">This is where the calendar gets laid out and sent to the printer. It needs the host key.</p>
       <form class="form" id="hk-form">
         <label>Host key<input id="hk-key" autocomplete="off" autocapitalize="none" required></label>
@@ -389,11 +389,11 @@ footer button{background:none;border:0;color:var(--muted);text-decoration:underl
               <option value="sq21">21 × 21 cm square</option>
             </select>
           </label>
-          <label>Title on the cover<input id="cal-title" value="The Stricklands · 2027"></label>
+          <label>Title on the cover<input id="cal-title" value="2027 Family Calendar"></label>
         </div>
         <div class="row">
           <button class="btn" type="button" id="cal-build">Build PDF</button>
-          <a class="btn ghost" id="cal-download" hidden download="Strickland-Family-Calendar-2027.pdf">Download to check it</a>
+          <a class="btn ghost" id="cal-download" hidden download="2027-Family-Calendar.pdf">Download to check it</a>
           <button class="btn ghost" type="button" id="cal-upload" hidden>Upload for printing</button>
         </div>
         <div class="progress"><i id="cal-bar"></i></div>
@@ -710,7 +710,7 @@ function drawCover(page,img,x,y,w,h){if(!img)return;const s=Math.max(w/img.width
 function photosFor(month){return state.photos.filter(p=>p.month===month).sort((a,b)=>String(a.createdAt||"").localeCompare(String(b.createdAt||"")))}
 async function buildCalendarPdf(){
   const {PDFDocument,StandardFonts,rgb}=PDFLib;const [tw,th]=SIZES[$("#cal-size").value]||SIZES.letter;const W=tw+2*BLEED,H=th+2*BLEED;
-  const doc=await PDFDocument.create();doc.setTitle("Strickland Family Calendar "+YEAR);
+  const doc=await PDFDocument.create();doc.setTitle(YEAR+" Family Calendar");
   const serif=await doc.embedFont(StandardFonts.TimesRomanBold),serifIt=await doc.embedFont(StandardFonts.TimesRomanItalic),sans=await doc.embedFont(StandardFonts.Helvetica),sansB=await doc.embedFont(StandardFonts.HelveticaBold);
   const pine=rgb(.12,.3,.23),berry=rgb(.64,.15,.24),ink=rgb(.1,.16,.13),mute=rgb(.45,.5,.47),line=rgb(.84,.87,.85),paper=rgb(.96,.965,.955);
   const imgCache={},skipped=[];async function img(p){if(!(p.id in imgCache)){try{const j=await loadJpeg(calImg(p));imgCache[p.id]=await doc.embedJpg(j.bytes)}catch(e){console.error("skipping photo",p.path,e);imgCache[p.id]=null;skipped.push(p.caption||p.path)}}return imgCache[p.id]}
@@ -719,7 +719,7 @@ async function buildCalendarPdf(){
   /* cover */
   {const pg=doc.addPage([W,H]);pg.drawRectangle({x:0,y:0,width:W,height:H,color:paper});
     const covers=photosFor("Cover");const pics=covers.length?covers:photosFor("December").length?photosFor("December"):state.photos.slice(0,1);
-    const title=$("#cal-title").value.trim()||("The Stricklands · "+YEAR);
+    const title=$("#cal-title").value.trim()||(YEAR+" Family Calendar");
     const top=H-BLEED-SAFE_TOP,bottom=BLEED+SAFE;const titleH=70;
     if(pics.length){tick("Cover photo…");const im=await img(pics[0]);drawCover(pg,im,0,bottom+titleH+10,W,top-bottom-titleH-10+BLEED+SAFE_TOP)}
     else tick("Cover (no photo yet)…");
