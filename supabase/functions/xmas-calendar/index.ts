@@ -43,7 +43,9 @@ Deno.serve(async (req: Request) => {
 
   try {
     if (action === "status") {
-      return json({ ok: true, gelatoKey: !!GELATO_KEY });
+      // names only (never values), so a mis-typed secret name can be spotted
+      const names = Object.keys(Deno.env.toObject()).filter((k) => /gelato|xmas/i.test(k)).sort();
+      return json({ ok: true, gelatoKey: !!GELATO_KEY, secretNames: names });
     }
 
     // Wall-calendar products Gelato can make for a country, so the host can pick size/orientation.

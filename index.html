@@ -689,9 +689,10 @@ async function calApi(body){const r=await fetch(CAL_URL,{method:"POST",headers:{
   let j={};try{j=await r.json()}catch(e){}if(!r.ok)throw new Error(j.error||("Print service error ("+r.status+")"));return j}
 function showPrintTools(on){$("#print-gate").hidden=on;$("#print-tools").hidden=!on}
 $("#hk-form").addEventListener("submit",async ev=>{ev.preventDefault();const k=$("#hk-key").value.trim();if(!k)return;setStatus("#hk-status","Checking…");
-  try{pref.hostKey=k;const s=await calApi({action:"status"});savePref();showPrintTools(true);setStatus("#gp-status",s.gelatoKey?"":"The Gelato API key is not set in Supabase yet (secret GELATO_API_KEY).",s.gelatoKey?"":"err")}
+  try{pref.hostKey=k;const s=await calApi({action:"status"});savePref();showPrintTools(true);setStatus("#gp-status",s.gelatoKey?"":noKeyMsg(s),s.gelatoKey?"":"err")}
   catch(e){pref.hostKey="";setStatus("#hk-status",e.message,"err")}});
-if(pref.hostKey){calApi({action:"status"}).then(s=>{showPrintTools(true);if(!s.gelatoKey)setStatus("#gp-status","The Gelato API key is not set in Supabase yet (secret GELATO_API_KEY).","err")}).catch(()=>{pref.hostKey=""})}
+function noKeyMsg(s){const names=(s.secretNames||[]).filter(n=>n!=="XMAS_HOST_KEY");return "The function can't see a secret named exactly GELATO_API_KEY."+(names.length?" It does see: "+names.join(", ")+". Rename that one to GELATO_API_KEY in Supabase.":" No Gelato-looking secret is set; add it on the Supabase Secrets page.")}
+if(pref.hostKey){calApi({action:"status"}).then(s=>{showPrintTools(true);if(!s.gelatoKey)setStatus("#gp-status",noKeyMsg(s),"err")}).catch(()=>{pref.hostKey=""})}
 
 /* page geometry: trim size + 4 mm bleed all round (Gelato spec); safe area 4 mm, 12 mm at the top for the wire binding */
 const MM=72/25.4, BLEED=4*MM, SAFE=4*MM, SAFE_TOP=12*MM;
