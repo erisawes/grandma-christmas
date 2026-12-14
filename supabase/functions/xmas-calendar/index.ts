@@ -3,8 +3,10 @@
 // Orders are created as drafts: Gelato charges nothing until the draft is approved in the Gelato dashboard.
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 
-const GELATO_KEY = Deno.env.get("GELATO_API_KEY") ?? "";
-const HOST_KEY = Deno.env.get("XMAS_HOST_KEY") ?? "";
+// secret names are matched case-insensitively (Gelato_API_Key works as well as GELATO_API_KEY)
+function env(name: string): string { const want = name.toLowerCase(); for (const [k, v] of Object.entries(Deno.env.toObject())) if (k.toLowerCase() === want) return v ?? ""; return ""; }
+const GELATO_KEY = env("GELATO_API_KEY").trim();
+const HOST_KEY = env("XMAS_HOST_KEY").trim();
 const ORDER_API = "https://order.gelatoapis.com";
 const PRODUCT_API = "https://product.gelatoapis.com";
 
