@@ -425,7 +425,8 @@ function renderEvent(){const e=state.event||{};
   $("#ev-lede").textContent=e.lede||"Christmas at Mom's. Come, bring something, and bring a story.";
   $("#ev-when").textContent=e.when_text||"Date to come";$("#ev-where").textContent=e.where_text||"Mom's house";$("#ev-details").textContent=e.details||"";
   $("#hdr-sub").textContent=[e.when_text,e.where_text].filter(Boolean).join(" · ")||"Mom's house";
-  const fn=(e.frame_note||"").trim();$("#frame-note").hidden=!fn;$("#frame-note-text").textContent=fn;
+  const fn=(e.frame_note||"").trim();$("#frame-note").hidden=!fn;
+  $("#frame-note-text").innerHTML=esc(fn).replace(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g,m=>'<a href="mailto:'+m+'?subject=For%20the%20frame"><b>'+m+'</b></a>');
   {[["title","title"],["lede","lede"],["when","when_text"],["where","where_text"],["details","details"],["frame","frame_note"]].forEach(([f,k])=>{const el=$("#ef-"+f);if(document.activeElement!==el)el.value=e[k]||""})}}
 $("#event-form").addEventListener("submit",async ev=>{ev.preventDefault();
   const data={id:"main",title:$("#ef-title").value.trim(),lede:$("#ef-lede").value.trim(),when_text:$("#ef-when").value.trim(),where_text:$("#ef-where").value.trim(),details:$("#ef-details").value.trim(),frame_note:$("#ef-frame").value.trim(),updated_at:nowIso()};
