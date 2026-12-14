@@ -184,10 +184,11 @@ footer button{background:none;border:0;color:var(--muted);text-decoration:underl
         <label>Headline<input id="ef-title"></label>
         <label>Opening line<textarea id="ef-lede" rows="2"></textarea></label>
         <div class="row">
-          <label>When<input id="ef-when" placeholder="Sunday, December 20, 2026 · 1 pm"></label>
+          <label>When<input id="ef-when" placeholder="Saturday, December 19, 2026 · 2 pm"></label>
           <label>Where<input id="ef-where"></label>
         </div>
         <label>Details<textarea id="ef-details" rows="3"></textarea></label>
+        <label>Mom's photo frame <small>(shown on the Photos tab: where to send pictures that aren't for the calendar, e.g. the frame's email address)</small><textarea id="ef-frame" rows="2" placeholder="Everything else — send to Mom's frame: email the photo to …"></textarea></label>
         <div class="row"><button class="btn" type="submit">Save event details</button></div>
         <div class="status" id="ef-status"></div>
       </form>
@@ -263,6 +264,7 @@ footer button{background:none;border:0;color:var(--muted);text-decoration:underl
     <div class="notice">
       <b>The 2027 Strickland family calendar.</b> One wall calendar for the whole year: a cover plus twelve months. Every household, please send photos, old and new. Pick the month each photo should appear in. Mom gets the first copy.
     </div>
+    <div class="notice berry" id="frame-note" hidden><b>Other pictures go to Mom's frame.</b> <span id="frame-note-text"></span></div>
     <div class="card">
       <div class="eyebrow">Months covered so far</div>
       <div class="months" id="months"></div>
@@ -423,9 +425,10 @@ function renderEvent(){const e=state.event||{};
   $("#ev-lede").textContent=e.lede||"Christmas at Mom's. Come, bring something, and bring a story.";
   $("#ev-when").textContent=e.when_text||"Date to come";$("#ev-where").textContent=e.where_text||"Mom's house";$("#ev-details").textContent=e.details||"";
   $("#hdr-sub").textContent=[e.when_text,e.where_text].filter(Boolean).join(" · ")||"Mom's house";
-  {[["title","title"],["lede","lede"],["when","when_text"],["where","where_text"],["details","details"]].forEach(([f,k])=>{const el=$("#ef-"+f);if(document.activeElement!==el)el.value=e[k]||""})}}
+  const fn=(e.frame_note||"").trim();$("#frame-note").hidden=!fn;$("#frame-note-text").textContent=fn;
+  {[["title","title"],["lede","lede"],["when","when_text"],["where","where_text"],["details","details"],["frame","frame_note"]].forEach(([f,k])=>{const el=$("#ef-"+f);if(document.activeElement!==el)el.value=e[k]||""})}}
 $("#event-form").addEventListener("submit",async ev=>{ev.preventDefault();
-  const data={id:"main",title:$("#ef-title").value.trim(),lede:$("#ef-lede").value.trim(),when_text:$("#ef-when").value.trim(),where_text:$("#ef-where").value.trim(),details:$("#ef-details").value.trim(),updated_at:nowIso()};
+  const data={id:"main",title:$("#ef-title").value.trim(),lede:$("#ef-lede").value.trim(),when_text:$("#ef-when").value.trim(),where_text:$("#ef-where").value.trim(),details:$("#ef-details").value.trim(),frame_note:$("#ef-frame").value.trim(),updated_at:nowIso()};
   const {error}=await sb.from("xmas_event").upsert(data);if(error)return fail("#ef-status",error);setStatus("#ef-status","Saved. Everyone sees it now.","ok");load()});
 
 /* counts */
