@@ -140,6 +140,7 @@ footer button{background:none;border:0;color:var(--muted);text-decoration:underl
       <a href="#photos" data-view="photos">2027 Calendar</a>
       <a href="#dates" data-view="dates">Dates</a>
       <a href="#notes" data-view="notes">Notes for Grandma</a>
+      <a href="#print" data-view="print">Print</a>
     </nav>
   </div>
 </header>
@@ -361,6 +362,73 @@ footer button{background:none;border:0;color:var(--muted);text-decoration:underl
     </div>
 
   </section>
+
+  <!-- PRINT (host only) -->
+  <section class="view" id="view-print" hidden>
+    <div class="card" id="print-gate">
+      <div class="eyebrow">Wes only</div>
+      <h2>Print the 2027 calendar</h2>
+      <p class="muted">This is where the calendar gets laid out and sent to the printer. It needs the host key.</p>
+      <form class="form" id="hk-form">
+        <label>Host key<input id="hk-key" autocomplete="off" autocapitalize="none" required></label>
+        <div class="row"><button class="btn" type="submit">Unlock</button></div>
+        <div class="status" id="hk-status"></div>
+      </form>
+    </div>
+    <div id="print-tools" hidden style="display:grid;gap:1.1rem">
+      <div class="card">
+        <div class="eyebrow">Step 1 · Layout</div>
+        <h2>Build the calendar PDF</h2>
+        <p class="muted">Cover from the "Cover" photos, one page per month from that month's photos, birthdays and anniversaries printed on their days (with the person's picture when one is tied to the date). Gelato's standard wall calendar: cover, 12 months, blank back, 4 mm bleed.</p>
+        <div class="row">
+          <label>Page size
+            <select id="cal-size">
+              <option value="letter">8.5 × 11 in (US Letter), portrait</option>
+              <option value="a4">A4 (210 × 297 mm), portrait</option>
+              <option value="sq12">12 × 12 in square</option>
+              <option value="sq21">21 × 21 cm square</option>
+            </select>
+          </label>
+          <label>Title on the cover<input id="cal-title" value="The Stricklands · 2027"></label>
+        </div>
+        <div class="row">
+          <button class="btn" type="button" id="cal-build">Build PDF</button>
+          <a class="btn ghost" id="cal-download" hidden download="Strickland-Family-Calendar-2027.pdf">Download to check it</a>
+          <button class="btn ghost" type="button" id="cal-upload" hidden>Upload for printing</button>
+        </div>
+        <div class="progress"><i id="cal-bar"></i></div>
+        <div class="status" id="cal-status"></div>
+        <div class="muted" id="cal-fileurl" style="word-break:break-all"></div>
+      </div>
+      <div class="card">
+        <div class="eyebrow">Step 2 · Product</div>
+        <h2>Pick the Gelato calendar</h2>
+        <div class="row">
+          <button class="btn ghost" type="button" id="gp-load">Load wall calendars from Gelato</button>
+          <label>Copies<input id="gp-qty" type="number" min="1" max="50" value="1"></label>
+        </div>
+        <label>Product<select id="gp-product"><option value="">Load the list first</option></select></label>
+        <div class="status" id="gp-status"></div>
+      </div>
+      <div class="card">
+        <div class="eyebrow">Step 3 · Ship to</div>
+        <h2>Address</h2>
+        <form class="form" id="ship-form">
+          <div class="row"><label>First name<input id="sh-first" required></label><label>Last name<input id="sh-last" required></label></div>
+          <label>Address<input id="sh-addr1" required value="1861 Fox Bay Drive"></label>
+          <div class="row"><label>City<input id="sh-city" required value="Melbourne"></label><label>State<input id="sh-state" required value="FL"></label><label>ZIP<input id="sh-zip" required value="32934"></label></div>
+          <div class="row"><label>Email<input id="sh-email" type="email" required></label><label>Phone<input id="sh-phone"></label></div>
+          <div class="row">
+            <button class="btn ghost" type="button" id="gp-quote">Get a quote</button>
+            <button class="btn" type="submit" id="gp-order">Place draft order</button>
+          </div>
+          <div class="status" id="sh-status"></div>
+          <div id="gp-quote-out" class="muted"></div>
+        </form>
+        <p class="muted">A draft order is not paid. Approve it in the Gelato dashboard to print and ship; or delete it there.</p>
+      </div>
+    </div>
+  </section>
 </main>
 
 <footer>
@@ -371,6 +439,7 @@ footer button{background:none;border:0;color:var(--muted);text-decoration:underl
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/@simplewebauthn/browser@13/dist/bundle/index.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
 <script>window.SITE_AUTH={url:"https://unidkwjhsjvognwoacqk.supabase.co",key:"sb_publishable_o6ucLas5yZux4TH4WUF5Qg_5lS4imhS"};/* publishable key: browser-safe. Row Level Security gates every table on a passkey session (x-session) or the family word (x-family-key). */</script>
 <!-- Sign-in: family word enrolls a passkey on the phone (Face ID / fingerprint / PIN); after that the passkey alone signs in. Phones without passkey support keep using the family word. Sealed notes are write-only here; Wes reads them in Supabase. -->
 <script>
@@ -395,7 +464,7 @@ let pref={};try{pref=JSON.parse(localStorage.getItem("gce")||"{}")}catch(e){pref
 function savePref(){try{localStorage.setItem("gce",JSON.stringify(pref))}catch(e){}}
 
 /* tabs */
-const VIEWS=["home","rsvp","guests","photos","dates","notes"];
+const VIEWS=["home","rsvp","guests","photos","dates","notes","print"];
 function showView(v){if(!VIEWS.includes(v))v="home";VIEWS.forEach(x=>{$("#view-"+x).hidden=(x!==v)});
   document.querySelectorAll("#tabs a").forEach(a=>{if(a.dataset.view===v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});window.scrollTo({top:0})}
 window.addEventListener("hashchange",()=>{const h=location.hash.replace("#","");if(VIEWS.includes(h))showView(h)});
@@ -613,6 +682,111 @@ $("#gate-form").addEventListener("submit",async ev=>{ev.preventDefault();const k
   signedIn()});
 function start(){load().catch(e=>{console.error(e);setStatus("#global-status","Could not reach the party list. Check your connection and reload.","err")});
   setInterval(()=>{if(document.visibilityState==="visible")load().catch(()=>{})},30000)}
+/* ============ PRINT (host only): PDF layout + Gelato ============ */
+const CAL_URL=cfg.url+"/functions/v1/xmas-calendar";
+const YEAR=2027;
+async function calApi(body){const r=await fetch(CAL_URL,{method:"POST",headers:{"Content-Type":"application/json","apikey":cfg.key},body:JSON.stringify(Object.assign({hostKey:pref.hostKey||""},body))});
+  let j={};try{j=await r.json()}catch(e){}if(!r.ok)throw new Error(j.error||("Print service error ("+r.status+")"));return j}
+function showPrintTools(on){$("#print-gate").hidden=on;$("#print-tools").hidden=!on}
+$("#hk-form").addEventListener("submit",async ev=>{ev.preventDefault();const k=$("#hk-key").value.trim();if(!k)return;setStatus("#hk-status","Checking…");
+  try{pref.hostKey=k;const s=await calApi({action:"status"});savePref();showPrintTools(true);setStatus("#gp-status",s.gelatoKey?"":"The Gelato API key is not set in Supabase yet (secret GELATO_API_KEY).",s.gelatoKey?"":"err")}
+  catch(e){pref.hostKey="";setStatus("#hk-status",e.message,"err")}});
+if(pref.hostKey){calApi({action:"status"}).then(s=>{showPrintTools(true);if(!s.gelatoKey)setStatus("#gp-status","The Gelato API key is not set in Supabase yet (secret GELATO_API_KEY).","err")}).catch(()=>{pref.hostKey=""})}
+
+/* page geometry: trim size + 4 mm bleed all round (Gelato spec); safe area 4 mm, 12 mm at the top for the wire binding */
+const MM=72/25.4, BLEED=4*MM, SAFE=4*MM, SAFE_TOP=12*MM;
+const SIZES={letter:[215.9*MM,279.4*MM],a4:[210*MM,297*MM],sq12:[304.8*MM,304.8*MM],sq21:[210*MM,210*MM]};
+function calImg(p){return publicUrl(p.path)}
+/* fetch a photo, downscale to ≤2400px on the long side, return JPEG bytes (keeps the PDF printable and under control) */
+async function loadJpeg(url){const r=await fetch(url,{mode:"cors"});if(!r.ok)throw new Error("Could not fetch "+url);const blob=await r.blob();
+  const bmp=await createImageBitmap(blob);const max=2400,sc=Math.min(1,max/Math.max(bmp.width,bmp.height));
+  const c=document.createElement("canvas");c.width=Math.round(bmp.width*sc);c.height=Math.round(bmp.height*sc);c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);bmp.close&&bmp.close();
+  const out=await new Promise(res=>c.toBlob(res,"image/jpeg",.9));return {bytes:new Uint8Array(await out.arrayBuffer()),w:c.width,h:c.height}}
+/* draw an image covering a box (center-crop) */
+function drawCover(page,img,x,y,w,h){if(!img)return;const s=Math.max(w/img.width,h/img.height);const dw=img.width*s,dh=img.height*s;
+  page.pushOperators(PDFLib.pushGraphicsState(),PDFLib.moveTo(x,y),PDFLib.lineTo(x+w,y),PDFLib.lineTo(x+w,y+h),PDFLib.lineTo(x,y+h),PDFLib.closePath(),PDFLib.clip(),PDFLib.endPath());
+  page.drawImage(img,{x:x+(w-dw)/2,y:y+(h-dh)/2,width:dw,height:dh});page.pushOperators(PDFLib.popGraphicsState())}
+function photosFor(month){return state.photos.filter(p=>p.month===month).sort((a,b)=>String(a.createdAt||"").localeCompare(String(b.createdAt||"")))}
+async function buildCalendarPdf(){
+  const {PDFDocument,StandardFonts,rgb}=PDFLib;const [tw,th]=SIZES[$("#cal-size").value]||SIZES.letter;const W=tw+2*BLEED,H=th+2*BLEED;
+  const doc=await PDFDocument.create();doc.setTitle("Strickland Family Calendar "+YEAR);
+  const serif=await doc.embedFont(StandardFonts.TimesRomanBold),serifIt=await doc.embedFont(StandardFonts.TimesRomanItalic),sans=await doc.embedFont(StandardFonts.Helvetica),sansB=await doc.embedFont(StandardFonts.HelveticaBold);
+  const pine=rgb(.12,.3,.23),berry=rgb(.64,.15,.24),ink=rgb(.1,.16,.13),mute=rgb(.45,.5,.47),line=rgb(.84,.87,.85),paper=rgb(.96,.965,.955);
+  const imgCache={},skipped=[];async function img(p){if(!(p.id in imgCache)){try{const j=await loadJpeg(calImg(p));imgCache[p.id]=await doc.embedJpg(j.bytes)}catch(e){console.error("skipping photo",p.path,e);imgCache[p.id]=null;skipped.push(p.caption||p.path)}}return imgCache[p.id]}
+  const bar=$("#cal-bar");let step=0;const total=13;
+  const tick=(msg)=>{step++;bar.style.width=Math.round(step/total*100)+"%";setStatus("#cal-status",msg)};
+  /* cover */
+  {const pg=doc.addPage([W,H]);pg.drawRectangle({x:0,y:0,width:W,height:H,color:paper});
+    const covers=photosFor("Cover");const pics=covers.length?covers:photosFor("December").length?photosFor("December"):state.photos.slice(0,1);
+    const title=$("#cal-title").value.trim()||("The Stricklands · "+YEAR);
+    const top=H-BLEED-SAFE_TOP,bottom=BLEED+SAFE;const titleH=70;
+    if(pics.length){tick("Cover photo…");const im=await img(pics[0]);drawCover(pg,im,0,bottom+titleH+10,W,top-bottom-titleH-10+BLEED+SAFE_TOP)}
+    else tick("Cover (no photo yet)…");
+    const ts=serif.widthOfTextAtSize(title,34);pg.drawText(title,{x:(W-ts)/2,y:bottom+30,size:34,font:serif,color:pine});
+    const sub="Made by the whole family at Christmas "+(YEAR-1);const ss=serifIt.widthOfTextAtSize(sub,13);pg.drawText(sub,{x:(W-ss)/2,y:bottom+12,size:13,font:serifIt,color:mute})}
+  /* months */
+  const DOW=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+  for(let m=1;m<=12;m++){const name=MONTHS[m];tick(name+"…");const pg=doc.addPage([W,H]);pg.drawRectangle({x:0,y:0,width:W,height:H,color:paper});
+    const left=BLEED+SAFE,right=W-BLEED-SAFE,top=H-BLEED-SAFE_TOP,bottom=BLEED+SAFE;const gridH=(top-bottom)*0.42;const photoTop=top,photoBottom=bottom+gridH+28;
+    /* photo area: 1 photo full, 2 side by side, 3+ one big + strip */
+    const pics=photosFor(name).slice(0,4);
+    if(pics.length===1){drawCover(pg,await img(pics[0]),left,photoBottom,right-left,photoTop-photoBottom)}
+    else if(pics.length===2){const g=8,w=(right-left-g)/2;drawCover(pg,await img(pics[0]),left,photoBottom,w,photoTop-photoBottom);drawCover(pg,await img(pics[1]),left+w+g,photoBottom,w,photoTop-photoBottom)}
+    else if(pics.length>=3){const g=8,bigW=(right-left)*0.64,sm=pics.slice(1),smH=(photoTop-photoBottom-g*(sm.length-1))/sm.length;drawCover(pg,await img(pics[0]),left,photoBottom,bigW,photoTop-photoBottom);
+      for(let i=0;i<sm.length;i++)drawCover(pg,await img(sm[i]),left+bigW+g,photoTop-(i+1)*smH-i*g,right-left-bigW-g,smH)}
+    else{pg.drawRectangle({x:left,y:photoBottom,width:right-left,height:photoTop-photoBottom,color:line});const t="No photos for "+name+" yet";pg.drawText(t,{x:left+(right-left-serifIt.widthOfTextAtSize(t,16))/2,y:photoBottom+(photoTop-photoBottom)/2,size:16,font:serifIt,color:mute})}
+    /* month title */
+    pg.drawText(name,{x:left,y:bottom+gridH+6,size:22,font:serif,color:pine});const ys=String(YEAR);pg.drawText(ys,{x:right-serif.widthOfTextAtSize(ys,22),y:bottom+gridH+6,size:22,font:serif,color:mute});
+    /* grid */
+    const first=new Date(YEAR,m-1,1).getDay(),days=new Date(YEAR,m,0).getDate(),rows=Math.ceil((first+days)/7);const cw=(right-left)/7,hdr=14,ch=(gridH-hdr)/rows;
+    for(let i=0;i<7;i++){pg.drawText(DOW[i],{x:left+i*cw+3,y:bottom+gridH-hdr+3,size:8,font:sansB,color:mute})}
+    pg.drawLine({start:{x:left,y:bottom+gridH-hdr},end:{x:right,y:bottom+gridH-hdr},thickness:.8,color:pine});
+    const events=state.dates.filter(d=>d.month===m);
+    for(let d=1;d<=days;d++){const idx=first+d-1,r=Math.floor(idx/7),c=idx%7;const x=left+c*cw,y=bottom+gridH-hdr-(r+1)*ch;
+      pg.drawRectangle({x,y,width:cw,height:ch,borderColor:line,borderWidth:.5});pg.drawText(String(d),{x:x+3,y:y+ch-11,size:9,font:sans,color:ink});
+      const evs=events.filter(e=>e.day===d);let ty=y+ch-22;
+      for(const e of evs){const pic=state.photos.find(p=>p.date_id===e.id);let tx=x+3;
+        if(pic){try{const im=await img(pic);const s=Math.min(ch*0.55,cw*0.4);drawCover(pg,im,x+2,y+2,s,s);tx=x+2+s+2}catch(err){console.error(err)}}
+        const label=e.label+(e.year?" ("+(YEAR-e.year)+")":"");const maxW=x+cw-tx-2;const fs=6.5;
+        /* wrap to at most 2 lines, then ellipsis */
+        const words=label.split(" ");const lines=[];let cur="";
+        for(const w of words){const t=cur?cur+" "+w:w;if(sansB.widthOfTextAtSize(t,fs)<=maxW||!cur)cur=t;else{lines.push(cur);cur=w}}if(cur)lines.push(cur);
+        if(lines.length>2){lines.length=2;let l=lines[1];while(sansB.widthOfTextAtSize(l+"…",fs)>maxW&&l.length>1)l=l.slice(0,-1);lines[1]=l+"…"}
+        for(const l of lines){if(ty<y+2)break;pg.drawText(l,{x:tx,y:ty,size:fs,font:sansB,color:berry});ty-=7.5}}}
+  }
+  /* blank back page */
+  {const pg=doc.addPage([W,H]);pg.drawRectangle({x:0,y:0,width:W,height:H,color:paper})}
+  const bytes=await doc.save();bar.style.width="100%";setTimeout(()=>bar.style.width="0",1200);const blob=new Blob([bytes],{type:"application/pdf"});blob.skipped=skipped;return blob}
+let calBlob=null,calUrl="";
+$("#cal-build").addEventListener("click",async()=>{$("#cal-build").disabled=true;setStatus("#cal-status","Laying out…");
+  try{calBlob=await buildCalendarPdf();const u=URL.createObjectURL(calBlob);const a=$("#cal-download");a.href=u;a.hidden=false;$("#cal-upload").hidden=false;
+    setStatus("#cal-status","PDF ready: 14 pages, "+(calBlob.size/1048576).toFixed(1)+" MB."+(calBlob.skipped.length?" Could not read "+calBlob.skipped.length+" photo(s) in this browser (probably HEIC): "+calBlob.skipped.join(", ")+".":"")+" Download it and look through it, then upload for printing.",calBlob.skipped.length?"err":"ok")}
+  catch(e){console.error(e);setStatus("#cal-status","Could not build the PDF: "+(e.message||e),"err")}finally{$("#cal-build").disabled=false}});
+$("#cal-upload").addEventListener("click",async()=>{if(!calBlob)return;setStatus("#cal-status","Uploading…");
+  const path="calendar/"+YEAR+"-"+Date.now()+".pdf";const up=await sb.storage.from(BUCKET).upload(path,calBlob,{contentType:"application/pdf",upsert:false});
+  if(up.error)return fail("#cal-status",up.error);calUrl=publicUrl(path);$("#cal-fileurl").textContent="Print file: "+calUrl;setStatus("#cal-status","Uploaded. Gelato will fetch it from that address.","ok")});
+/* Gelato products */
+let gpProducts=[];
+$("#gp-load").addEventListener("click",async()=>{setStatus("#gp-status","Asking Gelato…");$("#gp-load").disabled=true;
+  try{const r=await calApi({action:"products",country:"US"});gpProducts=r.products||[];const sel=$("#gp-product");sel.replaceChildren(new Option(gpProducts.length?"Choose…":"No wall calendars in the catalog",""));
+    gpProducts.forEach(p=>{const a=p.attributes||{};const label=[a.PaperFormat||a.Format||a.Size,a.Orientation,a.PaperType||a.Paper,a.BindingType||a.Binding].filter(Boolean).join(" · ")||p.productUid;sel.appendChild(new Option(label+"  ["+p.productUid+"]",p.productUid))});
+    setStatus("#gp-status",gpProducts.length+" option"+(gpProducts.length===1?"":"s")+" from catalog"+(r.catalogs?.length?" "+r.catalogs.join(", "):""),"ok")}
+  catch(e){setStatus("#gp-status",e.message,"err")}finally{$("#gp-load").disabled=false}});
+function shipAddress(){return {country:"US",firstName:$("#sh-first").value.trim(),lastName:$("#sh-last").value.trim(),addressLine1:$("#sh-addr1").value.trim(),city:$("#sh-city").value.trim(),state:$("#sh-state").value.trim(),postCode:$("#sh-zip").value.trim(),email:$("#sh-email").value.trim(),phone:$("#sh-phone").value.trim()}}
+$("#gp-quote").addEventListener("click",async()=>{const pu=$("#gp-product").value;if(!pu){setStatus("#sh-status","Pick a product first.","err");return}
+  if(!$("#ship-form").reportValidity())return;setStatus("#sh-status","Getting a quote…");
+  try{const q=await calApi({action:"quote",productUid:pu,quantity:Number($("#gp-qty").value)||1,fileUrl:calUrl||undefined,shippingAddress:shipAddress()});
+    const lines=[];(q.quotes||[]).forEach(qt=>{const prod=(qt.products||[]).map(p=>p.quantity+" × "+p.price+" "+p.currency).join(", ");(qt.shipmentMethods||[]).forEach(s=>lines.push(prod+" + shipping "+s.name+" "+s.price+" "+s.currency+" ("+s.minDeliveryDays+"–"+s.maxDeliveryDays+" days)"))});
+    $("#gp-quote-out").textContent=lines.join("\n")||JSON.stringify(q).slice(0,400);setStatus("#sh-status","Quote from Gelato (made in "+((q.quotes||[])[0]?.fulfillmentCountry||"?")+").","ok")}
+  catch(e){setStatus("#sh-status",e.message,"err")}});
+$("#ship-form").addEventListener("submit",async ev=>{ev.preventDefault();const pu=$("#gp-product").value;if(!pu){setStatus("#sh-status","Pick a product first.","err");return}
+  if(!calUrl){setStatus("#sh-status","Build and upload the PDF first (Step 1).","err");return}
+  const btn=$("#gp-order");if(!btn.dataset.armed){btn.dataset.armed="1";btn.textContent="Tap again to place the draft";setTimeout(()=>{btn.dataset.armed="";btn.textContent="Place draft order"},4000);return}
+  btn.dataset.armed="";btn.textContent="Place draft order";setStatus("#sh-status","Sending to Gelato…");
+  try{const o=await calApi({action:"order",productUid:pu,quantity:Number($("#gp-qty").value)||1,fileUrl:calUrl,shippingAddress:shipAddress()});
+    setStatus("#sh-status","Draft order "+o.id+" is in your Gelato dashboard. Approve it there to print.","ok")}
+  catch(e){setStatus("#sh-status",e.message,"err")}});
+
 boot();
 })();
 </script>
