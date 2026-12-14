@@ -96,6 +96,10 @@ ul.list li .tools{display:flex;gap:.4rem;flex-wrap:wrap;justify-content:flex-end
 .progress i{display:block;height:100%;background:var(--pine);width:0;transition:width .2s}
 .datelist li{grid-template-columns:auto 1fr auto}
 .datelist .when{font-family:var(--display);font-size:1.3rem;font-weight:600;min-width:4.2rem;font-variant-numeric:tabular-nums}
+.datelist .tools{flex-direction:column;align-items:flex-end}
+.datepics{display:flex;gap:.35rem;flex-wrap:wrap;margin-top:.4rem}
+.datepics:empty{display:none}
+.datepics img{width:56px;height:56px;object-fit:cover;border-radius:8px;border:1px solid var(--line);display:block}
 .note{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--berry);border-radius:0 10px 10px 0;padding:.9rem 1rem;display:grid;gap:.4rem}
 .note .text{font-family:var(--display);font-size:1.25rem;line-height:1.3;white-space:pre-wrap}
 .note .by{color:var(--muted);font-size:.9rem;display:flex;justify-content:space-between;gap:.5rem;flex-wrap:wrap}
@@ -294,6 +298,9 @@ footer button{background:none;border:0;color:var(--muted);text-decoration:underl
           </label>
         </div>
         <label>Caption <small>(who is in it, roughly when)</small><input id="pf-cap" placeholder="Grandma and Grandpa, Daytona, 1972"></label>
+        <label>Goes with a date <small>(optional: a birthday or anniversary from the Dates tab, so the picture lands on that day)</small>
+          <select id="pf-date"><option value="">No particular date</option></select>
+        </label>
         <div class="progress"><i id="pf-bar"></i></div>
         <div class="row"><button class="btn" type="submit" id="pf-submit" disabled>Upload</button></div>
         <div class="status" id="pf-status"></div>
@@ -312,7 +319,7 @@ footer button{background:none;border:0;color:var(--muted);text-decoration:underl
   <section class="view" id="view-dates" hidden>
     <div class="card">
       <h2>Important dates for the calendar</h2>
-      <p class="muted">Birthdays, anniversaries, days we remember. These get printed on the 2027 calendar pages.</p>
+      <p class="muted">Birthdays, anniversaries, days we remember. These get printed on the 2027 calendar pages. Tap <b>Add a photo for this day</b> on any date to put a picture of that person on it, or tie a photo you've already sent to a date from the Photos tab.</p>
       <form class="form" id="date-form">
         <label>What<input id="dtf-label" required placeholder="Hunter's birthday"></label>
         <div class="row">
@@ -506,24 +513,39 @@ function prepImage(file){return new Promise(res=>{const img=new Image();const ur
   img.onerror=()=>{URL.revokeObjectURL(url);res({blob:file,type:file.type||"image/jpeg"})};img.src=url})}
 $("#photo-form").addEventListener("submit",async ev=>{ev.preventDefault();if(!picked.length)return;
   const by=$("#pf-by").value.trim()||pref.name||"";if(by&&!pref.name){pref.name=by;savePref()}
-  const month=$("#pf-month").value,cap=$("#pf-cap").value.trim();const bar=$("#pf-bar");$("#pf-submit").disabled=true;let done=0;
+  const dateId=$("#pf-date").value||null;const dateRow=dateId?state.dates.find(d=>d.id===dateId):null;
+  const month=$("#pf-month").value||(dateRow?MONTHS[dateRow.month]:""),cap=$("#pf-cap").value.trim();const bar=$("#pf-bar");$("#pf-submit").disabled=true;let done=0;
   try{for(const f of picked){setStatus("#pf-status","Uploading "+(done+1)+" of "+picked.length+"…");const {blob,type}=await prepImage(f);
       const ext=type==="image/png"?"png":type==="image/webp"?"webp":/heic|heif/.test(type)?"heic":"jpg";
       const path=new Date().getFullYear()+"/"+Date.now()+"-"+Math.random().toString(36).slice(2,8)+"."+ext;
       const up=await sb.storage.from(BUCKET).upload(path,blob,{contentType:type,upsert:false});if(up.error)throw up.error;
-      const ins=await sb.from("xmas_photos").insert({path:path,caption:cap,month:month,by_name:by,size_bytes:blob.size});if(ins.error)throw ins.error;
+      const ins=await sb.from("xmas_photos").insert({path:path,caption:cap,month:month,by_name:by,size_bytes:blob.size,date_id:dateId});if(ins.error)throw ins.error;
       done++;bar.style.width=Math.round(done/picked.length*100)+"%"}
-    setStatus("#pf-status",done+" photo"+(done>1?"s":"")+" added to the calendar pile. Thank you.","ok");picked=[];$("#pf-picked").textContent="";$("#pf-cap").value="";$("#pf-file").value="";$("#pf-cam").value="";load()}
+    setStatus("#pf-status",done+" photo"+(done>1?"s":"")+(dateRow?" added for "+dateRow.label+".":" added to the calendar pile.")+" Thank you.","ok");picked=[];$("#pf-picked").textContent="";$("#pf-cap").value="";$("#pf-file").value="";$("#pf-cam").value="";$("#pf-date").value="";load()}
   catch(e){fail("#pf-status",e)}finally{setTimeout(()=>bar.style.width="0",800);$("#pf-submit").disabled=!picked.length}});
 $("#ph-filter").addEventListener("change",renderPhotos);
+/* date helpers shared by the photo form, the gallery and the Dates tab */
+function dateLabel(d){return (MONTHS[d.month]||"").slice(0,3)+" "+d.day+" · "+d.label}
+function sortedDates(){return [...state.dates].sort((a,b)=>(a.month-b.month)||(a.day-b.day))}
+function fillDateSelect(sel,current){const cur=current||sel.value;sel.replaceChildren(new Option(sel.id==="pf-date"?"No particular date":"Tie to a date…",""));
+  sortedDates().forEach(d=>sel.appendChild(new Option(dateLabel(d),d.id)));sel.value=state.dates.some(d=>d.id===cur)?cur:""}
+$("#pf-date").addEventListener("change",()=>{const d=state.dates.find(x=>x.id===$("#pf-date").value);if(d&&!$("#pf-month").value)$("#pf-month").value=MONTHS[d.month]});
+async function linkPhotoToDate(p,dateId){const d=state.dates.find(x=>x.id===dateId)||null;const patch={date_id:dateId||null};if(d&&!p.month)patch.month=MONTHS[d.month];
+  const {error}=await sb.from("xmas_photos").update(patch).eq("id",p.id);if(error)return fail("#global-status",error);load()}
+/* jump from a date to the upload form with that date pre-picked */
+function addPhotoForDate(d){location.hash="photos";fillDateSelect($("#pf-date"),d.id);if(!$("#pf-month").value)$("#pf-month").value=MONTHS[d.month];
+  setStatus("#pf-status","Pick a photo for "+d.label+" and tap Upload.","ok");$("#dropzone").scrollIntoView({behavior:"smooth",block:"center"})}
 function renderPhotos(){const sel=$("#ph-filter");const cur=sel.value;const months=["Cover",...MONTHS.slice(1)].filter(m=>state.photos.some(p=>p.month===m));
   sel.replaceChildren(new Option("All months",""));months.forEach(m=>sel.appendChild(new Option(m,m)));sel.value=months.includes(cur)?cur:"";
+  fillDateSelect($("#pf-date"));
   const root=$("#photos");root.replaceChildren();const list=state.photos.filter(p=>!sel.value||p.month===sel.value);
   if(!list.length){root.innerHTML='<p class="empty">No photos yet. Old ones count too: dig out the shoebox.</p>';return}
-  list.forEach(p=>{const el=document.createElement("div");el.className="photo";
-    el.innerHTML='<a target="_blank" rel="noopener"><img alt="" loading="lazy"></a><div class="cap"><div>'+esc(p.caption||"")+'</div><div class="by">'+esc([p.month,p.by_name].filter(Boolean).join(" · "))+'</div><div class="tools"></div></div>';
+  list.forEach(p=>{const el=document.createElement("div");el.className="photo";const d=p.date_id?state.dates.find(x=>x.id===p.date_id):null;
+    el.innerHTML='<a target="_blank" rel="noopener"><img alt="" loading="lazy"></a><div class="cap"><div>'+esc(p.caption||"")+'</div><div class="by">'+esc([p.month,p.by_name].filter(Boolean).join(" · "))+'</div>'+(d?'<div class="pill">'+esc(dateLabel(d))+'</div>':'')+'<div class="tools"></div></div>';
     const u=publicUrl(p.path);el.querySelector("img").src=u;el.querySelector("a").href=u;
-    if(isHost){const t=el.querySelector(".tools");const x=document.createElement("button");x.className="btn small danger";x.textContent="Remove";x.onclick=()=>confirmThen(x,async()=>{const {error}=await sb.from("xmas_photos").delete().eq("id",p.id);if(error)throw error;await sb.storage.from(BUCKET).remove([p.path]);load()});t.appendChild(x)}
+    const t=el.querySelector(".tools");
+    if(state.dates.length){const ds=document.createElement("select");ds.className="small";ds.style.fontSize=".8rem";ds.style.padding=".25rem .4rem";fillDateSelect(ds,p.date_id||"");ds.onchange=()=>linkPhotoToDate(p,ds.value);t.appendChild(ds)}
+    if(isHost){const x=document.createElement("button");x.className="btn small danger";x.textContent="Remove";x.onclick=()=>confirmThen(x,async()=>{const {error}=await sb.from("xmas_photos").delete().eq("id",p.id);if(error)throw error;await sb.storage.from(BUCKET).remove([p.path]);load()});t.appendChild(x)}
     root.appendChild(el)})}
 
 /* dates */
@@ -533,9 +555,13 @@ $("#date-form").addEventListener("submit",async ev=>{ev.preventDefault();
   $("#dtf-label").value="";$("#dtf-day").value="";$("#dtf-year").value="";setStatus("#dtf-status","Added to the calendar.","ok");load()});
 function renderDates(){const ul=$("#dates");ul.replaceChildren();
   if(!state.dates.length){ul.innerHTML='<li class="empty" style="display:block;border:0;background:none">Nothing yet.</li>';return}
-  [...state.dates].sort((a,b)=>(a.month-b.month)||(a.day-b.day)).forEach(d=>{const li=document.createElement("li");
-    li.innerHTML='<div class="when">'+esc(MONTHS[d.month]||"").slice(0,3)+' '+esc(d.day)+'</div><div><span class="name">'+esc(d.label)+'</span>'+(d.year?' <span class="muted">('+esc(d.year)+')</span>':'')+'<div class="meta">'+esc(d.by_name?"added by "+d.by_name:"")+'</div></div><div class="tools"></div>';
-    if(isHost){const x=document.createElement("button");x.className="btn small danger";x.textContent="Remove";x.onclick=()=>confirmThen(x,async()=>{const {error}=await sb.from("xmas_dates").delete().eq("id",d.id);if(error)throw error;load()});li.querySelector(".tools").appendChild(x)}
+  sortedDates().forEach(d=>{const li=document.createElement("li");const pics=state.photos.filter(p=>p.date_id===d.id);
+    li.innerHTML='<div class="when">'+esc(MONTHS[d.month]||"").slice(0,3)+' '+esc(d.day)+'</div><div><span class="name">'+esc(d.label)+'</span>'+(d.year?' <span class="muted">('+esc(d.year)+')</span>':'')+'<div class="meta">'+esc(d.by_name?"added by "+d.by_name:"")+'</div><div class="datepics"></div></div><div class="tools"></div>';
+    const dp=li.querySelector(".datepics");
+    pics.forEach(p=>{const a=document.createElement("a");a.href=publicUrl(p.path);a.target="_blank";a.rel="noopener";const img=document.createElement("img");img.src=a.href;img.alt=p.caption||"";img.loading="lazy";img.title=[p.caption,p.by_name].filter(Boolean).join(" · ");a.appendChild(img);dp.appendChild(a)});
+    const t=li.querySelector(".tools");
+    const add=document.createElement("button");add.className="btn small"+(pics.length?" ghost":"");add.textContent=pics.length?"Add another photo":"Add a photo for this day";add.onclick=()=>addPhotoForDate(d);t.appendChild(add);
+    if(isHost){const x=document.createElement("button");x.className="btn small danger";x.textContent="Remove";x.onclick=()=>confirmThen(x,async()=>{const {error}=await sb.from("xmas_dates").delete().eq("id",d.id);if(error)throw error;load()});t.appendChild(x)}
     ul.appendChild(li)})}
 
 /* notes */
