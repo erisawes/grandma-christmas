@@ -90,6 +90,11 @@ ul.list li .tools{display:flex;gap:.4rem;flex-wrap:wrap;justify-content:flex-end
 .photo .cap{padding:.45rem .6rem;font-size:.88rem;display:grid;gap:.2rem}
 .photo .cap .by{color:var(--muted);font-size:.8rem}
 .photo .cap .tools{display:flex;gap:.3rem;flex-wrap:wrap}
+.photo .star{position:absolute;top:.35rem;right:.35rem;width:2rem;height:2rem;border-radius:50%;border:0;background:rgba(255,255,255,.85);font-size:1.1rem;line-height:2rem;cursor:pointer;color:#b89a2a}
+.photo .star[aria-pressed="true"]{background:#fff3c4}
+.photo a{position:relative;display:block}
+.photo .unplaced{color:var(--berry);font-weight:600}
+.months .warn{border-color:var(--berry)}
 .dropzone{border:2px dashed var(--line);border-radius:12px;padding:1rem;text-align:center;display:grid;gap:.5rem;justify-items:center}
 .dropzone input{display:none}
 .progress{height:6px;background:var(--line);border-radius:3px;overflow:hidden}
@@ -292,7 +297,7 @@ footer button{background:none;border:0;color:var(--muted);text-decoration:underl
           <label>Your name<input id="pf-by" placeholder="Who is sending this"></label>
           <label>Calendar month (2027)
             <select id="pf-month">
-              <option value="">Let Wes decide</option>
+              <option value="">Not sure yet (it can be moved later)</option>
               <option>Cover</option>
               <option>January</option><option>February</option><option>March</option><option>April</option><option>May</option><option>June</option><option>July</option><option>August</option><option>September</option><option>October</option><option>November</option><option>December</option>
             </select>
@@ -567,7 +572,9 @@ $("#dish-form").addEventListener("submit",async ev=>{ev.preventDefault();const n
 /* calendar months grid */
 function renderMonths(){const root=$("#months");root.replaceChildren();
   ["Cover",...MONTHS.slice(1)].forEach(m=>{const n=state.photos.filter(p=>p.month===m).length;const el=document.createElement("div");el.className=n?"has":"";
-    el.innerHTML="<b>"+esc(m)+"</b><span>"+(n?n+" photo"+(n>1?"s":""):"needs photos")+"</span>";root.appendChild(el)})}
+    el.innerHTML="<b>"+esc(m)+"</b><span>"+(n?n+" photo"+(n>1?"s":""):"needs photos")+"</span>";el.onclick=()=>{location.hash="photos";$("#ph-filter").value=m;renderPhotos();$("#photos").scrollIntoView({behavior:"smooth",block:"start"})};el.style.cursor="pointer";root.appendChild(el)});
+  const un=state.photos.filter(p=>!p.month).length;if(un){const el=document.createElement("div");el.className="warn";el.innerHTML="<b>Not placed yet</b><span>"+un+" photo"+(un>1?"s":"")+" need a month</span>";el.style.cursor="pointer";
+    el.onclick=()=>{location.hash="photos";$("#ph-filter").value="__none";renderPhotos();$("#photos").scrollIntoView({behavior:"smooth",block:"start"})};root.appendChild(el)}}
 
 /* photos */
 let picked=[];
@@ -604,15 +611,24 @@ async function linkPhotoToDate(p,dateId){const d=state.dates.find(x=>x.id===date
 /* jump from a date to the upload form with that date pre-picked */
 function addPhotoForDate(d){location.hash="photos";fillDateSelect($("#pf-date"),d.id);if(!$("#pf-month").value)$("#pf-month").value=MONTHS[d.month];
   setStatus("#pf-status","Pick a photo for "+d.label+" and tap Upload.","ok");$("#dropzone").scrollIntoView({behavior:"smooth",block:"center"})}
-function renderPhotos(){const sel=$("#ph-filter");const cur=sel.value;const months=["Cover",...MONTHS.slice(1)].filter(m=>state.photos.some(p=>p.month===m));
-  sel.replaceChildren(new Option("All months",""));months.forEach(m=>sel.appendChild(new Option(m,m)));sel.value=months.includes(cur)?cur:"";
+async function setPhotoMonth(p,month){const {error}=await sb.from("xmas_photos").update({month:month}).eq("id",p.id);if(error)return fail("#global-status",error);load()}
+/* one starred photo per month: it goes big on that page (or is the cover). Starring clears the previous star in the same month. */
+async function starPhoto(p){if(p.featured){const {error}=await sb.from("xmas_photos").update({featured:false}).eq("id",p.id);if(error)return fail("#global-status",error);return load()}
+  if(!p.month){setStatus("#global-status","Give it a month first, then star it.","err");return}
+  const prev=state.photos.filter(x=>x.month===p.month&&x.featured&&x.id!==p.id).map(x=>x.id);
+  if(prev.length){const {error}=await sb.from("xmas_photos").update({featured:false}).in("id",prev);if(error)return fail("#global-status",error)}
+  const {error}=await sb.from("xmas_photos").update({featured:true}).eq("id",p.id);if(error)return fail("#global-status",error);load()}
+function renderPhotos(){const sel=$("#ph-filter");const cur=sel.value;const months=["Cover",...MONTHS.slice(1)].filter(m=>state.photos.some(p=>p.month===m));const un=state.photos.filter(p=>!p.month).length;
+  sel.replaceChildren(new Option("All months",""));if(un)sel.appendChild(new Option("Not placed yet ("+un+")","__none"));months.forEach(m=>sel.appendChild(new Option(m,m)));sel.value=(months.includes(cur)||(cur==="__none"&&un))?cur:"";
   fillDateSelect($("#pf-date"));
-  const root=$("#photos");root.replaceChildren();const list=state.photos.filter(p=>!sel.value||p.month===sel.value);
+  const root=$("#photos");root.replaceChildren();const list=state.photos.filter(p=>!sel.value||(sel.value==="__none"?!p.month:p.month===sel.value));
   if(!list.length){root.innerHTML='<p class="empty">No photos yet. Old ones count too: dig out the shoebox.</p>';return}
   list.forEach(p=>{const el=document.createElement("div");el.className="photo";const d=p.date_id?state.dates.find(x=>x.id===p.date_id):null;
-    el.innerHTML='<a target="_blank" rel="noopener"><img alt="" loading="lazy"></a><div class="cap"><div>'+esc(p.caption||"")+'</div><div class="by">'+esc([p.month,p.by_name].filter(Boolean).join(" · "))+'</div>'+(d?'<div class="pill">'+esc(dateLabel(d))+'</div>':'')+'<div class="tools"></div></div>';
+    el.innerHTML='<a target="_blank" rel="noopener"><img alt="" loading="lazy"></a><div class="cap"><div>'+esc(p.caption||"")+'</div><div class="by">'+(p.month?esc([p.month,p.by_name].filter(Boolean).join(" · ")):'<span class="unplaced">Needs a month</span>'+(p.by_name?' · '+esc(p.by_name):''))+'</div>'+(d?'<div class="pill">'+esc(dateLabel(d))+'</div>':'')+'<div class="tools"></div></div>';
     const u=publicUrl(p.path);el.querySelector("img").src=u;el.querySelector("a").href=u;
+    const st=document.createElement("button");st.type="button";st.className="star";st.textContent=p.featured?"★":"☆";st.setAttribute("aria-pressed",p.featured?"true":"false");st.title=p.featured?"This one goes big on the "+p.month+" page. Tap to un-star.":"Star: make this the big photo for its month (or the cover)";st.onclick=e=>{e.preventDefault();starPhoto(p)};el.querySelector("a").appendChild(st);
     const t=el.querySelector(".tools");
+    const ms=document.createElement("select");ms.className="small";ms.style.fontSize=".8rem";ms.style.padding=".25rem .4rem";ms.replaceChildren(new Option(p.month?"Move to…":"Pick a month…",""));["Cover",...MONTHS.slice(1)].forEach(m=>ms.appendChild(new Option(m,m)));ms.value=p.month||"";ms.onchange=()=>{if(ms.value!==(p.month||""))setPhotoMonth(p,ms.value)};t.appendChild(ms);
     if(state.dates.length){const ds=document.createElement("select");ds.className="small";ds.style.fontSize=".8rem";ds.style.padding=".25rem .4rem";fillDateSelect(ds,p.date_id||"");ds.onchange=()=>linkPhotoToDate(p,ds.value);t.appendChild(ds)}
     if(isHost){const x=document.createElement("button");x.className="btn small danger";x.textContent="Remove";x.onclick=()=>confirmThen(x,async()=>{const {error}=await sb.from("xmas_photos").delete().eq("id",p.id);if(error)throw error;await sb.storage.from(BUCKET).remove([p.path]);load()});t.appendChild(x)}
     root.appendChild(el)})}
@@ -700,14 +716,14 @@ const SIZES={letter:[215.9*MM,279.4*MM],a4:[210*MM,297*MM],sq12:[304.8*MM,304.8*
 function calImg(p){return publicUrl(p.path)}
 /* fetch a photo, downscale to ≤2400px on the long side, return JPEG bytes (keeps the PDF printable and under control) */
 async function loadJpeg(url){const r=await fetch(url,{mode:"cors"});if(!r.ok)throw new Error("Could not fetch "+url);const blob=await r.blob();
-  const bmp=await createImageBitmap(blob);const max=2400,sc=Math.min(1,max/Math.max(bmp.width,bmp.height));
+  const bmp=await createImageBitmap(blob,{imageOrientation:"from-image"});const max=2400,sc=Math.min(1,max/Math.max(bmp.width,bmp.height));
   const c=document.createElement("canvas");c.width=Math.round(bmp.width*sc);c.height=Math.round(bmp.height*sc);c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);bmp.close&&bmp.close();
   const out=await new Promise(res=>c.toBlob(res,"image/jpeg",.9));return {bytes:new Uint8Array(await out.arrayBuffer()),w:c.width,h:c.height}}
 /* draw an image covering a box (center-crop) */
 function drawCover(page,img,x,y,w,h){if(!img)return;const s=Math.max(w/img.width,h/img.height);const dw=img.width*s,dh=img.height*s;
   page.pushOperators(PDFLib.pushGraphicsState(),PDFLib.moveTo(x,y),PDFLib.lineTo(x+w,y),PDFLib.lineTo(x+w,y+h),PDFLib.lineTo(x,y+h),PDFLib.closePath(),PDFLib.clip(),PDFLib.endPath());
   page.drawImage(img,{x:x+(w-dw)/2,y:y+(h-dh)/2,width:dw,height:dh});page.pushOperators(PDFLib.popGraphicsState())}
-function photosFor(month){return state.photos.filter(p=>p.month===month).sort((a,b)=>String(a.createdAt||"").localeCompare(String(b.createdAt||"")))}
+function photosFor(month){return state.photos.filter(p=>p.month===month).sort((a,b)=>(b.featured?1:0)-(a.featured?1:0)||String(a.created_at||"").localeCompare(String(b.created_at||"")))}
 async function buildCalendarPdf(){
   const {PDFDocument,StandardFonts,rgb}=PDFLib;const [tw,th]=SIZES[$("#cal-size").value]||SIZES.letter;const W=tw+2*BLEED,H=th+2*BLEED;
   const doc=await PDFDocument.create();doc.setTitle(YEAR+" Family Calendar");
@@ -761,7 +777,9 @@ async function buildCalendarPdf(){
 let calBlob=null,calUrl="";
 $("#cal-build").addEventListener("click",async()=>{$("#cal-build").disabled=true;setStatus("#cal-status","Laying out…");
   try{calBlob=await buildCalendarPdf();const u=URL.createObjectURL(calBlob);const a=$("#cal-download");a.href=u;a.hidden=false;$("#cal-upload").hidden=false;
-    setStatus("#cal-status","PDF ready: 14 pages, "+(calBlob.size/1048576).toFixed(1)+" MB."+(calBlob.skipped.length?" Could not read "+calBlob.skipped.length+" photo(s) in this browser (probably HEIC): "+calBlob.skipped.join(", ")+".":"")+" Download it and look through it, then upload for printing.",calBlob.skipped.length?"err":"ok")}
+    const empty=MONTHS.slice(1).filter(m=>!photosFor(m).length),unplaced=state.photos.filter(p=>!p.month).length,extra=MONTHS.slice(1).filter(m=>photosFor(m).length>4).map(m=>m+" ("+(photosFor(m).length-4)+" left off)");
+    const warn=[];if(empty.length)warn.push("No photos on: "+empty.join(", ")+".");if(unplaced)warn.push(unplaced+" photo"+(unplaced>1?"s have":" has")+" no month and "+(unplaced>1?"were":"was")+" left out.");if(extra.length)warn.push("Only 4 fit per page: "+extra.join(", ")+".");if(calBlob.skipped.length)warn.push("Could not read "+calBlob.skipped.length+" photo(s) in this browser (probably HEIC): "+calBlob.skipped.join(", ")+".");
+    setStatus("#cal-status","PDF ready: 14 pages, "+(calBlob.size/1048576).toFixed(1)+" MB. "+warn.join(" ")+" Download it and look through it, then upload for printing.",warn.length?"err":"ok")}
   catch(e){console.error(e);setStatus("#cal-status","Could not build the PDF: "+(e.message||e),"err")}finally{$("#cal-build").disabled=false}});
 $("#cal-upload").addEventListener("click",async()=>{if(!calBlob)return;setStatus("#cal-status","Uploading…");
   const path="calendar/"+YEAR+"-"+Date.now()+".pdf";const up=await sb.storage.from(BUCKET).upload(path,calBlob,{contentType:"application/pdf",upsert:false});
